@@ -3,62 +3,150 @@
 @section('title', 'Registrasi Wajah')
 
 @section('content')
-<div class="row">
-    <div class="col-md-8 mx-auto">
-        <div class="card shadow-sm">
-            <div class="card-header bg-white">
-                <h4 class="mb-0"><i class="bi bi-person-badge"></i> Registrasi Wajah - {{ $pegawai->name }}</h4>
+<style>
+    /* Styling Khusus Halaman Registrasi Wajah */
+    .card-header {
+        background-color: #fff;
+        border-bottom: 2px solid #f1f3f5;
+        padding: 20px 25px;
+    }
+
+    .video-wrapper {
+        position: relative;
+        display: inline-block;
+        width: 100%;
+        max-width: 480px;
+        border: 2px solid #dee2e6;
+        border-radius: 8px;
+        overflow: hidden;
+        background-color: #000;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    video {
+        width: 100%;
+        display: block;
+        transform: scaleX(-1); /* Efek cermin */
+    }
+
+    #overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        transform: scaleX(-1);
+    }
+
+    .status-box {
+        background-color: #f8f9fa;
+        border: 1px solid #dee2e6;
+        border-radius: 6px;
+        padding: 12px;
+        font-weight: 600;
+        font-size: 14px;
+        color: #495057;
+    }
+
+    .btn-maroon {
+        background-color: #8d1117;
+        color: white;
+        font-weight: 600;
+        padding: 10px 24px;
+        border-radius: 6px;
+        border: none;
+    }
+
+    .btn-maroon:hover:not(:disabled) {
+        background-color: #6b0c11;
+        color: white;
+    }
+
+    .btn-maroon:disabled {
+        background-color: #e9ecef;
+        color: #adb5bd;
+        cursor: not-allowed;
+    }
+
+    .btn-kembali {
+        background-color: #f8f9fa;
+        color: #495057;
+        font-weight: 600;
+        padding: 10px 24px;
+        border-radius: 6px;
+        border: 1px solid #ced4da;
+    }
+
+    .btn-kembali:hover {
+        background-color: #e2e6ea;
+        color: #333;
+    }
+</style>
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card border-0 shadow-sm" style="border-radius: 8px;">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 fw-bold" style="color: #1b2636;">
+                    <i class="bi bi-person-badge me-2"></i>Registrasi Wajah
+                </h5>
+                <span class="badge bg-secondary">{{ $pegawai->name }}</span>
             </div>
-            <div class="card-body text-center">
+            
+            <div class="card-body text-center p-4">
                 
                 @if($hasFace)
-                    <div class="alert alert-success border-success">
-                        <i class="bi bi-check-circle-fill"></i> Wajah sudah terdaftar di sistem.
+                    <!-- TAMPILAN JIKA WAJAH SUDAH TERDAFTAR -->
+                    <div class="alert alert-success border-0 border-start border-4 border-success mb-4 text-start">
+                        <i class="bi bi-check-circle-fill me-2"></i> Data wajah berhasil terdaftar di sistem.
                     </div>
                     
                     <div class="mb-4">
                         @if($pegawai->faceEmbedding->photo_path)
                             <img src="{{ asset('storage/' . $pegawai->faceEmbedding->photo_path) }}" 
                                  alt="Foto Wajah {{ $pegawai->name }}" 
-                                 class="img-fluid rounded shadow" 
+                                 class="img-fluid border rounded" 
                                  style="max-width: 300px; max-height: 300px; object-fit: cover;">
                         @else
-                            <div class="alert alert-warning">Foto wajah tidak tersedia.</div>
+                            <div class="alert alert-warning">File foto wajah tidak ditemukan di storage.</div>
                         @endif
                     </div>
 
-                    <form action="{{ route('admin.pegawai.face.destroy', $pegawai->id) }}" method="POST" class="mt-3">
+                    <hr>
+                    
+                    <form action="{{ route('admin.pegawai.face.destroy', $pegawai->id) }}" method="POST" class="mt-4">
                         @csrf @method('DELETE')
-                        <button type="submit" class="btn btn-danger" onclick="return confirm('Hapus data wajah ini? Pegawai harus registrasi ulang.')">
-                            <i class="bi bi-trash"></i> Hapus & Registrasi Ulang
+                        <p class="text-muted small mb-3">Ingin mengganti wajah? Hapus data lama lalu registrasi ulang.</p>
+                        <button type="submit" class="btn btn-outline-danger fw-bold px-4" onclick="return confirm('Hapus data wajah ini? Pegawai harus melakukan registrasi ulang.')">
+                            <i class="bi bi-trash me-1"></i> Hapus Data Wajah
                         </button>
                     </form>
+
                 @else
-                    <div class="alert alert-warning">
-                        <i class="bi bi-info-circle"></i> Belum ada data wajah. Silakan ambil foto wajah pegawai.
+                    <!-- TAMPILAN JIKA BELUM ADA WAJAH -->
+                    <div class="alert alert-warning border-0 border-start border-4 border-warning mb-4 text-start">
+                        <i class="bi bi-exclamation-triangle-fill me-2"></i> Wajah belum terdaftar. Posisikan wajah dengan jelas di depan kamera.
                     </div>
 
-                    <!-- Bungkus video dengan container relative untuk overlay canvas -->
-                    <div class="mt-4 position-relative d-inline-block" id="videoContainer">
-                        <video id="video" width="100%" style="max-width: 400px; border-radius: 10px; border: 3px solid #ddd; transform: scaleX(-1);" autoplay muted></video>
-                        <!-- Canvas untuk menggambar kotak deteksi -->
-                        <canvas id="overlay" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; transform: scaleX(-1);"></canvas>
+                    <div class="video-wrapper mb-3">
+                        <video id="video" autoplay muted></video>
+                        <canvas id="overlay"></canvas>
                     </div>
                     
                     <canvas id="canvas" style="display:none;"></canvas>
                     
-                    <div id="status" class="mt-3 font-monospace text-warning fw-bold fs-5">
-                        ⏳ Menunggu wajah terdeteksi...
+                    <div id="status" class="status-box mb-4">
+                        ⏳ Menyiapkan kamera...
                     </div>
 
-                    <button id="captureBtn" class="btn btn-primary btn-lg mt-3" disabled>
-                        <i class="bi bi-camera"></i> Ambil Foto & Daftarkan Wajah
+                    <button id="captureBtn" class="btn btn-maroon w-100" disabled>
+                        <i class="bi bi-camera-fill me-2"></i> Ambil Foto & Daftarkan
                     </button>
                 @endif
 
-                <div class="mt-4">
-                    <a href="{{ route('admin.pegawai.index') }}" class="btn btn-secondary">
-                        <i class="bi bi-arrow-left"></i> Kembali ke Daftar Pegawai
+                <div class="mt-4 pt-3 border-top">
+                    <a href="{{ route('admin.pegawai.index') }}" class="btn btn-kembali w-100">
+                        <i class="bi bi-arrow-left me-1"></i> Kembali ke Daftar Pegawai
                     </a>
                 </div>
             </div>
@@ -78,6 +166,7 @@
     let photoData = null;
     let isDetecting = false;
 
+    // 1. Mulai Kamera
     async function startCamera() {
         try {
             const stream = await navigator.mediaDevices.getUserMedia({ 
@@ -85,12 +174,12 @@
             });
             video.srcObject = stream;
         } catch (err) {
-            statusDiv.innerText = '❌ Gagal akses kamera: ' + err.message;
-            statusDiv.className = 'mt-3 font-monospace text-danger fw-bold fs-5';
+            statusDiv.innerHTML = `<span class="text-danger"><i class="bi bi-x-circle-fill me-1"></i> Gagal akses kamera: ${err.message}</span>`;
         }
     }
     startCamera();
 
+    // 2. Load Model Face-API
     async function loadModels() {
         try {
             const MODEL_URL = 'https://raw.githubusercontent.com/justadudewhohacks/face-api.js/master/weights/';
@@ -107,28 +196,23 @@
         startRealTimeDetection();
     });
 
-    // Fungsi untuk mendeteksi wajah secara terus menerus (Real-Time)
+    // 3. Deteksi Wajah Real-Time
     async function startRealTimeDetection() {
         if (isDetecting) return;
         isDetecting = true;
 
-        // Opsi Deteksi: Lebih sensitif (scoreThreshold diturunkan, inputSize dinaikkan)
         const options = new faceapi.TinyFaceDetectorOptions({ inputSize: 512, scoreThreshold: 0.3 });
-
         const displaySize = { width: video.clientWidth, height: video.clientHeight };
         faceapi.matchDimensions(overlay, displaySize);
 
         setInterval(async () => {
-            // Deteksi wajah
             const detection = await faceapi.detectSingleFace(video, options).withFaceLandmarks();
-
             const ctx = overlay.getContext('2d');
             ctx.clearRect(0, 0, overlay.width, overlay.height);
 
             if (detection) {
                 // Wajah terdeteksi
-                statusDiv.innerText = '✅ Wajah terdeteksi! Silakan klik tombol di bawah.';
-                statusDiv.className = 'mt-3 font-monospace text-success fw-bold fs-5';
+                statusDiv.innerHTML = `<span class="text-success"><i class="bi bi-check-circle-fill me-1"></i> Wajah terdeteksi. Siap mengambil foto.</span>`;
                 captureBtn.disabled = false;
 
                 // Gambar kotak deteksi
@@ -136,21 +220,20 @@
                 faceapi.draw.drawDetections(overlay, resizedDetections);
             } else {
                 // Wajah tidak terdeteksi
-                statusDiv.innerText = '⏳ Menunggu wajah terdeteksi... (Pastikan pencahayaan cukup)';
-                statusDiv.className = 'mt-3 font-monospace text-warning fw-bold fs-5';
+                statusDiv.innerHTML = `⏳ Menunggu wajah terdeteksi... Pastikan pencahayaan cukup.`;
                 captureBtn.disabled = true;
             }
-        }, 200); // Cek setiap 0.2 detik
+        }, 300); // Cek setiap 0.3 detik
     }
 
-    // Saat tombol di klik
+    // 4. Proses Ambil Foto & Simpan
     captureBtn.addEventListener('click', async () => {
         if (video.readyState !== 4) {
             alert('Kamera belum siap');
             return;
         }
 
-        captureBtn.innerHTML = '<i class="spinner-border spinner-border-sm"></i> Memproses...';
+        captureBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Memproses...';
         captureBtn.disabled = true;
 
         try {
@@ -162,19 +245,17 @@
 
             if (!detection) {
                 alert('❌ Gagal mengambil data. Pastikan wajah terlihat jelas.');
-                captureBtn.innerHTML = '<i class="bi bi-camera"></i> Ambil Foto & Daftarkan Wajah';
+                captureBtn.innerHTML = '<i class="bi bi-camera-fill me-2"></i> Ambil Foto & Daftarkan';
                 captureBtn.disabled = false;
                 return;
             }
 
             const descriptor = Array.from(detection.descriptor);
 
-            // Ambil gambar dari video ke canvas (Untuk disimpan)
+            // Gambar ke canvas (balikkan karena video di-mirror)
             canvas.width = video.videoWidth;
             canvas.height = video.videoHeight;
             const ctx = canvas.getContext('2d');
-            
-            // Karena video di-mirror (transform: scaleX(-1)), kita balik lagi saat menyimpan foto agar tidak mirror
             ctx.translate(canvas.width, 0);
             ctx.scale(-1, 1);
             ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
@@ -201,13 +282,13 @@
                 alert('✅ ' + data.message);
                 location.reload();
             } else {
-                alert('❌ Error: ' + (data.error || 'Gagal menyimpan'));
-                captureBtn.innerHTML = '<i class="bi bi-camera"></i> Ambil Foto & Daftarkan Wajah';
+                alert('❌ Error: ' + (data.error || 'Gagal menyimpan data'));
+                captureBtn.innerHTML = '<i class="bi bi-camera-fill me-2"></i> Ambil Foto & Daftarkan';
                 captureBtn.disabled = false;
             }
         } catch (err) {
             alert('Error: ' + err.message);
-            captureBtn.innerHTML = '<i class="bi bi-camera"></i> Ambil Foto & Daftarkan Wajah';
+            captureBtn.innerHTML = '<i class="bi bi-camera-fill me-2"></i> Ambil Foto & Daftarkan';
             captureBtn.disabled = false;
         }
     });

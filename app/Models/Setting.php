@@ -10,13 +10,18 @@ class Setting extends Model
     use HasFactory;
 
     protected $fillable = [
-        'jam_masuk',
-        'jam_pulang',
-        'toleransi_keterlambatan',
-        'radius_default',
-        'office_latitude',
-        'office_longitude',
-    ];
+    'jam_masuk',
+    'jam_pulang',
+    'toleransi_keterlambatan',
+    'radius_default',
+    'office_latitude',  // <-- Pastikan ada
+    'office_longitude', // <-- Pastikan ada
+    'wfo_days',
+    'wfh_days',
+];
 
-    // HAPUS BAGIAN $casts AGAR TIDAK ERROR
+    protected $casts = [
+        'wfo_days' => 'array',
+        'wfh_days' => 'array',
+    ];
 }

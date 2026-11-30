@@ -241,6 +241,21 @@
         border: 1px solid #e5eaf0 !important;
     }
 
+    /* --- TOMBOL FILTER CEPAT (Kustom) --- */
+    .btn-quick-filter {
+        color: var(--bawaslu-navy);
+        border: 1px solid var(--bawaslu-navy);
+        background: transparent;
+        font-size: 13px;
+        font-weight: 600;
+        transition: 0.2s;
+    }
+    .btn-quick-filter:hover, .btn-quick-filter.active {
+        background: var(--bawaslu-navy);
+        color: #fff;
+        border-color: var(--bawaslu-navy);
+    }
+
     /* Responsive mobile */
     @media (max-width: 767.98px) {
         .bawaslu-banner {
@@ -267,6 +282,27 @@
     }
 </style>
 
+<!-- LOGIKA JADWAL HARI INI (WFO / WFH / LIBUR) -->
+@php
+    $todayEng = strtolower(now()->format('l'));
+    $wfoDays = $setting->wfo_days ?? ['monday', 'wednesday', 'thursday'];
+    $wfhDays = $setting->wfh_days ?? ['tuesday', 'friday'];
+    $isLibur = in_array($todayEng, ['saturday', 'sunday']);
+    $isWfo = in_array($todayEng, $wfoDays);
+    $isWfh = in_array($todayEng, $wfhDays);
+@endphp
+
+<!-- Banner Info Jadwal -->
+<div class="alert {{ $isLibur ? 'alert-secondary' : ($isWfo ? 'alert-primary' : 'alert-success') }} border-0 shadow-sm mb-4">
+    @if($isLibur)
+        <i class="bi bi-calendar-x fs-5 me-2"></i> <strong>Hari Libur</strong> - Selamat beristirahat!
+    @elseif($isWfo)
+        <i class="bi bi-building fs-5 me-2"></i> <strong>Jadwal Hari Ini: WFO (Work From Office)</strong> - Wajib absen di kantor.
+    @elseif($isWfh)
+        <i class="bi bi-house-door fs-5 me-2"></i> <strong>Jadwal Hari Ini: WFH (Work From Home)</strong> - Bisa absen dari rumah.
+    @endif
+</div>
+
 <!-- Banner Header Bawaslu -->
 <div class="row mb-4">
     <div class="col-md-12">
@@ -282,7 +318,11 @@
                     </p>
                 </div>
                 <div>
-                    @if(($status ?? 'Belum absen') == 'Belum absen')
+                    @if($isLibur)
+                        <button class="btn btn-light text-muted fw-bold" disabled>
+                            <i class="bi bi-calendar-x me-1"></i> Hari Libur
+                        </button>
+                    @elseif(($status ?? 'Belum absen') == 'Belum absen')
                         <a href="{{ route('pegawai.absensi.index') }}" class="btn btn-bawaslu-masuk">
                             <i class="bi bi-camera-fill me-2"></i> Presensi Masuk
                         </a>
@@ -314,7 +354,7 @@
                         <div>
                             <span class="text-muted small text-uppercase font-weight-bold">Status Kehadiran Hari Ini</span>
                             <h5 class="mb-0 fw-bold text-dark mt-1">
-                                {{ $status ?? 'Belum absen' }}
+                                {{ $isLibur ? 'Libur (Tidak ada presensi)' : ($status ?? 'Belum absen') }}
                             </h5>
                         </div>
                     </div>
@@ -329,28 +369,62 @@
     </div>
 </div>
 
-<!-- Tabel Riwayat Absensi -->
+<!-- Tabel Riwayat Absensi dengan Filter Tanggal -->
 <div class="row">
     <div class="col-md-12">
         <div class="card card-bawaslu">
-            <div class="card-header card-bawaslu-header d-flex justify-content-between align-items-center">
+            
+            <!-- HEADER TABEL DENGAN FORM FILTER & TOMBOL CEPAT -->
+            <div class="card-header card-bawaslu-header d-flex justify-content-between align-items-center flex-wrap gap-3">
                 <h5 class="mb-0 fw-bold text-dark">
-                    <i class="bi bi-journal-check me-2" style="color: var(--bawaslu-orange);"></i>Riwayat Presensi (7 Hari Terakhir)
+                    <i class="bi bi-journal-check me-2" style="color: var(--bawaslu-orange);"></i>Riwayat Presensi
                 </h5>
+                
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+                    
+                    <!-- TOMBOL CEPAT (Warna sudah disesuaikan dengan tema) -->
+                    <div class="btn-group" role="group">
+                        <a href="{{ route('pegawai.dashboard', ['start_date' => now()->subDays(7)->format('Y-m-d'), 'end_date' => now()->format('Y-m-d')]) }}" 
+                           class="btn btn-sm btn-quick-filter">7 Hari terakhir</a>
+                        <a href="{{ route('pegawai.dashboard', ['start_date' => now()->subDays(30)->format('Y-m-d'), 'end_date' => now()->format('Y-m-d')]) }}" 
+                           class="btn btn-sm btn-quick-filter">30 Hari terakhir</a>
+                    </div>
+
+                    <!-- FORM FILTER MANUAL -->
+                    <form method="GET" action="{{ route('pegawai.dashboard') }}" class="d-flex align-items-center gap-2 flex-wrap">
+                        <input type="date" name="start_date" class="form-control form-control-sm" style="width: auto;" 
+                               value="{{ $startDateReq ?? now()->subDays(7)->format('Y-m-d') }}" required>
+                        <span class="text-muted small">s/d</span>
+                        <input type="date" name="end_date" class="form-control form-control-sm" style="width: auto;" 
+                               value="{{ $endDateReq ?? now()->format('Y-m-d') }}" required>
+                        
+                        <button type="submit" class="btn btn-sm btn-primary" style="background-color: var(--bawaslu-navy); border: none;">
+                            <i class="bi bi-search"></i>
+                        </button>
+                        
+                        @if(request()->has('start_date'))
+                            <a href="{{ route('pegawai.dashboard') }}" class="btn btn-sm btn-outline-secondary">
+                                Reset
+                            </a>
+                        @endif
+                    </form>
+                </div>
             </div>
+
+            <!-- ISI TABEL -->
             <div class="card-body p-0">
                 <div class="table-responsive">
                     <table class="table table-hover table-bawaslu align-middle mb-0">
-                                                <thead>
+                        <thead>
                             <tr>
                                 <th class="ps-4">Tanggal</th>
                                 <th>Jam Check-In</th>
                                 <th>Jam Check-Out</th>
                                 <th class="text-center">Status</th>
-                                <th class="text-center">Keterangan</th> <!-- TAMBAHAN -->
+                                <th class="text-center">Keterangan</th>
                             </tr>
                         </thead>
-                                                <tbody>
+                        <tbody>
                             @forelse($histories as $h)
                             <tr>
                                 <td class="ps-4 fw-semibold">
@@ -408,7 +482,6 @@
                                                 $batasTepatWaktu = $jamMasuk->copy()->addMinutes($toleransi);
                                                 
                                                 if ($a->check_in_time->gt($batasTepatWaktu)) {
-                                                    // Tambahkan fungsi abs() agar hasilnya positif
                                                     $selisih = abs(round($a->check_in_time->diffInMinutes($batasTepatWaktu)));
                                                     echo '<span class="badge bg-danger" style="border-radius:20px; padding:6px 14px;">Terlambat ' . $selisih . ' Menit</span>';
                                                 } else {
@@ -425,7 +498,7 @@
                             <tr>
                                 <td colspan="5" class="text-center py-4 text-muted">
                                     <i class="bi bi-inbox fs-2 d-block mb-2 text-secondary"></i>
-                                    Belum ada riwayat presensi dalam 7 hari terakhir.
+                                    Belum ada riwayat presensi pada periode ini.
                                 </td>
                             </tr>
                             @endforelse

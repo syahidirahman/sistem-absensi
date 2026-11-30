@@ -13,12 +13,9 @@ use Illuminate\Support\Facades\Storage;
 
 class AttendanceController extends Controller
 {
-    // ============================================
-    // HAVERSINE DISTANCE (Menghitung Jarak)
-    // ============================================
     private function haversineDistance($lat1, $lon1, $lat2, $lon2)
     {
-        $earthRadius = 6371000; // meter
+        $earthRadius = 6371000;
         $dLat = deg2rad($lat2 - $lat1);
         $dLon = deg2rad($lon2 - $lon1);
         $a = sin($dLat / 2) * sin($dLat / 2) +
@@ -28,9 +25,6 @@ class AttendanceController extends Controller
         return $earthRadius * $c;
     }
 
-    // ============================================
-    // EUCLIDEAN DISTANCE (Face Recognition)
-    // ============================================
     private function euclideanDistance($a, $b)
     {
         $sum = 0;
@@ -40,9 +34,6 @@ class AttendanceController extends Controller
         return sqrt($sum);
     }
 
-    // ============================================
-    // VERIFIKASI WAJAH (Hanya untuk user login)
-    // ============================================
     private function verifyFaceForLoggedInUser($descriptor)
     {
         $user = auth()->user();
@@ -58,7 +49,7 @@ class AttendanceController extends Controller
         }
 
         $distance = $this->euclideanDistance($descriptor, $faceData->descriptor);
-        $threshold = 0.45; // Batas toleransi kecocokan wajah
+        $threshold = 0.45;
 
         Log::info('Face verification', [
             'user' => $user->name,
@@ -69,9 +60,6 @@ class AttendanceController extends Controller
         return ($distance < $threshold) ? $user : null;
     }
 
-    // ============================================
-    // CHECK-IN
-    // ============================================
     public function checkIn(Request $request)
     {
         $validator = Validator::make($request->all(), [
@@ -85,7 +73,6 @@ class AttendanceController extends Controller
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
-        // 1. Verifikasi wajah
         $user = $this->verifyFaceForLoggedInUser($request->descriptor);
         if (!$user) {
             return response()->json(['message' => 'Wajah tidak cocok atau belum terdaftar'], 401);
@@ -95,60 +82,71 @@ class AttendanceController extends Controller
             return response()->json(['message' => 'Akun tidak aktif'], 403);
         }
 
-        // 2. Ambil Pengaturan & Data Kantor
         $setting = Setting::first();
         $office = Office::first();
+        
+        // 1. LOGIKA JADWAL HARI INI
+        $today = strtolower(now()->format('l')); // ex: 'monday'
+        $wfoDays = $setting->wfo_days ?? ['monday', 'wednesday', 'thursday'];
+        $wfhDays = $setting->wfh_days ?? ['tuesday', 'friday'];
 
-        // 3. Validasi Jam Masuk & Jam Pulang
+        if (in_array($today, ['saturday', 'sunday'])) {
+            return response()->json(['message' => 'Hari ini adalah hari libur. Anda tidak perlu absen.'], 403);
+        }
+
+        $isWfo = in_array($today, $wfoDays);
+
+        // 2. VALIDASI JAM KERJA
         if ($setting && $setting->jam_masuk) {
             $jamMasuk = \Carbon\Carbon::parse($setting->jam_masuk)->format('H:i:s');
             $jamPulang = \Carbon\Carbon::parse($setting->jam_pulang)->format('H:i:s');
             $sekarang = now()->format('H:i:s');
             
             if ($sekarang < $jamMasuk) {
-                return response()->json([
-                    'message' => "Belum masuk jam kerja. Presensi baru bisa dilakukan mulai pukul " . \Carbon\Carbon::parse($setting->jam_masuk)->format('H:i') . "."
-                ], 403);
+                return response()->json(['message' => "Belum masuk jam kerja. Presensi mulai pukul " . \Carbon\Carbon::parse($setting->jam_masuk)->format('H:i') . "."], 403);
             }
 
             if ($sekarang > $jamPulang) {
+                return response()->json(['message' => "Jam kerja sudah berakhir pukul " . \Carbon\Carbon::parse($setting->jam_pulang)->format('H:i') . "."], 403);
+            }
+        }
+
+        // 3. VALIDASI RADIUS (Hanya jika hari ini WFO)
+        $distance = 0;
+        $radius = 0;
+        
+        if ($isWfo) {
+            $office_lat = $setting->office_latitude ?? ($office->latitude ?? 0);
+            $office_lng = $setting->office_longitude ?? ($office->longitude ?? 0);
+            $radius = $setting->radius_default ?? ($office->radius ?? 100);
+
+            $distance = $this->haversineDistance(
+                $request->latitude,
+                $request->longitude,
+                $office_lat,
+                $office_lng
+            );
+
+            if ($distance > $radius) {
                 return response()->json([
-                    'message' => "Jam kerja sudah berakhir pukul " . \Carbon\Carbon::parse($setting->jam_pulang)->format('H:i') . ". Anda tidak bisa presensi masuk lagi."
+                    'message' => 'Hari ini jadwal WFO. Anda berada di luar radius kantor.',
+                    'distance' => round($distance, 2),
+                    'radius' => $radius
                 ], 403);
             }
         }
 
-        // 4. Hitung Jarak & Validasi Radius
-        $office_lat = $setting->office_latitude ?? ($office->latitude ?? 0);
-        $office_lng = $setting->office_longitude ?? ($office->longitude ?? 0);
-        $radius = $setting->radius_default ?? ($office->radius ?? 100);
-
-        $distance = $this->haversineDistance(
-            $request->latitude,
-            $request->longitude,
-            $office_lat,
-            $office_lng
-        );
-
-        if ($distance > $radius) {
-            return response()->json([
-                'message' => 'Di luar radius kantor',
-                'distance' => round($distance, 2),
-                'radius' => $radius
-            ], 403);
-        }
-
-        // 5. Cek apakah sudah check-in hari ini
-        $today = now()->toDateString();
+        // 4. Cek apakah sudah check-in hari ini
+        $dateToday = now()->toDateString();
         $existing = Attendance::where('user_id', $user->id)
-                              ->whereDate('check_in_time', $today)
+                              ->whereDate('check_in_time', $dateToday)
                               ->first();
 
         if ($existing) {
             return response()->json(['message' => 'Anda sudah check-in hari ini'], 409);
         }
 
-        // 6. Simpan ke Database
+        // 5. Simpan ke Database
         $attendance = Attendance::create([
             'user_id' => $user->id,
             'check_in_time' => now(),
@@ -157,7 +155,7 @@ class AttendanceController extends Controller
             'face_verified' => true,
         ]);
 
-        // 7. Simpan Foto Check-In (Aman dari Error)
+        // 6. Simpan Foto
         if ($request->photo) {
             try {
                 $imageData = base64_decode(preg_replace('#^data:image/\w+;base64,#i', '', $request->photo));
@@ -177,9 +175,6 @@ class AttendanceController extends Controller
         ], 201);
     }
 
-    // ============================================
-    // CHECK-OUT
-    // ============================================
     public function checkOut(Request $request)
     {
         $validator = Validator::make($request->all(), [
@@ -193,16 +188,14 @@ class AttendanceController extends Controller
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
-        // 1. Verifikasi wajah
         $user = $this->verifyFaceForLoggedInUser($request->descriptor);
         if (!$user) {
             return response()->json(['message' => 'Wajah tidak cocok atau belum terdaftar'], 401);
         }
 
-        // 2. Cari data check-in hari ini
-        $today = now()->toDateString();
+        $dateToday = now()->toDateString();
         $attendance = Attendance::where('user_id', $user->id)
-                                ->whereDate('check_in_time', $today)
+                                ->whereDate('check_in_time', $dateToday)
                                 ->first();
 
         if (!$attendance) {
@@ -213,33 +206,38 @@ class AttendanceController extends Controller
             return response()->json(['message' => 'Anda sudah check-out'], 409);
         }
 
-        // 3. Validasi Radius Check-Out
         $setting = Setting::first();
         $office = Office::first();
-        $office_lat = $setting->office_latitude ?? ($office->latitude ?? 0);
-        $office_lng = $setting->office_longitude ?? ($office->longitude ?? 0);
-        $radius = $setting->radius_default ?? ($office->radius ?? 100);
+        
+        $today = strtolower(now()->format('l'));
+        $wfoDays = $setting->wfo_days ?? ['monday', 'wednesday', 'thursday'];
+        $isWfo = in_array($today, $wfoDays);
 
-        $distance = $this->haversineDistance(
-            $request->latitude,
-            $request->longitude,
-            $office_lat,
-            $office_lng
-        );
+        // Validasi radius HANYA jika hari ini WFO
+        if ($isWfo) {
+            $office_lat = $setting->office_latitude ?? ($office->latitude ?? 0);
+            $office_lng = $setting->office_longitude ?? ($office->longitude ?? 0);
+            $radius = $setting->radius_default ?? ($office->radius ?? 100);
 
-        if ($distance > $radius) {
-            return response()->json([
-                'message' => 'Di luar radius untuk check-out',
-                'distance' => round($distance, 2),
-                'radius' => $radius
-            ], 403);
+            $distance = $this->haversineDistance(
+                $request->latitude,
+                $request->longitude,
+                $office_lat,
+                $office_lng
+            );
+
+            if ($distance > $radius) {
+                return response()->json([
+                    'message' => 'Hari ini jadwal WFO. Anda di luar radius untuk check-out.',
+                    'distance' => round($distance, 2),
+                    'radius' => $radius
+                ], 403);
+            }
         }
 
-        // 4. Simpan Waktu Check-Out
         $attendance->check_out_time = now();
         $attendance->save();
 
-        // 5. Simpan Foto Check-Out (Aman dari Error)
         if ($request->photo) {
             try {
                 $imageData = base64_decode(preg_replace('#^data:image/\w+;base64,#i', '', $request->photo));
@@ -258,9 +256,6 @@ class AttendanceController extends Controller
         ]);
     }
 
-    // ============================================
-    // VERIFY WAJAH (Auto-Verify)
-    // ============================================
     public function verify(Request $request)
     {
         $validator = Validator::make($request->all(), [

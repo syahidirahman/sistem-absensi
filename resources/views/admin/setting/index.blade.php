@@ -6,88 +6,227 @@
 <!-- Tambahkan CSS Leaflet untuk Peta -->
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 
-<div class="row">
-    <div class="col-md-10 mx-auto">
-        <div class="card">
+<style>
+    /* Styling Khusus Halaman Pengaturan */
+    .card-header {
+        background-color: #fff;
+        border-bottom: 2px solid #f1f3f5;
+        padding: 20px 25px;
+    }
+
+    .form-label {
+        font-weight: 600;
+        font-size: 14px;
+        color: #333;
+        margin-bottom: 6px;
+    }
+    
+    .form-control, .form-select {
+        border: 1px solid #ced4da;
+        border-radius: 6px;
+        padding: 10px 12px;
+        font-size: 14px;
+        color: #333;
+    }
+
+    .form-control:focus, .form-select:focus {
+        border-color: #8d1117;
+        box-shadow: 0 0 0 0.2rem rgba(141, 17, 23, 0.15);
+    }
+
+    /* Section Divider */
+    .section-title {
+        font-size: 15px;
+        font-weight: 700;
+        color: #1b2636;
+        margin-top: 30px;
+        margin-bottom: 15px;
+        padding-bottom: 8px;
+        border-bottom: 1px solid #e9ecef;
+        display: flex;
+        align-items: center;
+    }
+
+    /* Styling untuk Box Jadwal (WFO/WFH) */
+    .schedule-box {
+        border: 1px solid #ced4da;
+        border-radius: 6px;
+        padding: 15px;
+        height: 100%;
+    }
+    
+    .schedule-box-title {
+        font-size: 14px;
+        font-weight: 700;
+        margin-bottom: 12px;
+        display: flex;
+        align-items: center;
+    }
+
+    .form-check-label {
+        font-size: 13px;
+        cursor: pointer;
+    }
+
+    /* Styling Peta */
+    #map {
+        height: 350px;
+        width: 100%;
+        border: 1px solid #ced4da;
+        border-radius: 6px;
+        z-index: 1; /* Mencegah peta menutupi elemen lain */
+    }
+
+    /* Tombol Simpan */
+    .btn-maroon {
+        background-color: #8d1117;
+        color: white;
+        font-weight: 600;
+        padding: 12px 24px;
+        border-radius: 6px;
+        border: none;
+        transition: 0.2s;
+    }
+    .btn-maroon:hover {
+        background-color: #6b0c11;
+        color: white;
+    }
+</style>
+
+<div class="row justify-content-center">
+    <div class="col-md-10">
+        <div class="card border-0 shadow-sm" style="border-radius: 8px;">
             <div class="card-header">
-                <h4><i class="bi bi-gear"></i> Pengaturan Sistem</h4>
+                <h5 class="mb-0 fw-bold" style="color: #1b2636;">
+                    <i class="bi bi-gear-fill me-2"></i>Pengaturan Sistem
+                </h5>
             </div>
-            <div class="card-body">
+            <div class="card-body p-4">
                 @if(session('success'))
-                    <div class="alert alert-success">{{ session('success') }}</div>
+                    <div class="alert alert-success border-0 border-start border-4 border-success mb-4">
+                        <i class="bi bi-check-circle-fill me-2"></i> {{ session('success') }}
+                    </div>
+                @endif
+
+                @if ($errors->any())
+                    <div class="alert alert-danger border-0 border-start border-4 border-danger mb-4">
+                        <ul class="mb-0">
+                            @foreach ($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
                 @endif
 
                 <form action="{{ route('admin.setting.update') }}" method="POST">
                     @csrf
                     @method('PUT')
 
-                    <div class="row">
-                        <div class="col-md-6">
-                            <div class="mb-3">
-                                <label>Jam Masuk Kerja</label>
-                                <input type="time" name="jam_masuk" class="form-control @error('jam_masuk') is-invalid @enderror" 
-                                       value="{{ old('jam_masuk', $setting->jam_masuk ? \Carbon\Carbon::parse($setting->jam_masuk)->format('H:i') : '08:00') }}" required>
-                                @error('jam_masuk')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="mb-3">
-                                <label>Jam Pulang Kerja</label>
-                                <input type="time" name="jam_pulang" class="form-control @error('jam_pulang') is-invalid @enderror" 
-                                       value="{{ old('jam_pulang', $setting->jam_pulang ? \Carbon\Carbon::parse($setting->jam_pulang)->format('H:i') : '16:00') }}" required>
-                                @error('jam_pulang')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                            </div>
-                        </div>
+                    <!-- ================= JAM KERJA ================= -->
+                    <div class="section-title">
+                        <i class="bi bi-clock me-2"></i> Waktu Operasional
                     </div>
-
-                    <div class="row">
-                        <div class="col-md-6">
-                            <div class="mb-3">
-                                <label>Toleransi Keterlambatan (menit)</label>
-                                <input type="number" name="toleransi_keterlambatan" class="form-control @error('toleransi_keterlambatan') is-invalid @enderror" 
-                                       value="{{ old('toleransi_keterlambatan', $setting->toleransi_keterlambatan ?? 15) }}" min="0" max="120" required>
-                                @error('toleransi_keterlambatan')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="mb-3">
-                                <label>Radius Default Kantor (meter)</label>
-                                <!-- Tambahkan id="radius_input" agar bisa dibaca oleh Javascript -->
-                                <input type="number" name="radius_default" id="radius_input" class="form-control @error('radius_default') is-invalid @enderror" 
-                                       value="{{ old('radius_default', $setting->radius_default ?? 100) }}" min="10" max="10000" required>
-                                @error('radius_default')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                            </div>
-                        </div>
-                    </div>
-
-                    <hr>
-                    <h5 class="mb-3">Lokasi Kantor (Geser Pin di Peta)</h5>
                     
-                    <div class="row mb-3">
+                    <div class="row mb-4">
                         <div class="col-md-6">
-                            <div class="mb-3">
-                                <label>Latitude (Lintang)</label>
-                                <input type="text" name="office_latitude" id="office_latitude" class="form-control @error('office_latitude') is-invalid @enderror" 
-                                       value="{{ old('office_latitude', $setting->office_latitude ?? '-3.3282') }}" required readonly>
-                                @error('office_latitude')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                            </div>
+                            <label class="form-label">Jam Masuk Kerja</label>
+                            <input type="time" name="jam_masuk" class="form-control @error('jam_masuk') is-invalid @enderror" 
+                                   value="{{ old('jam_masuk', $setting->jam_masuk ? \Carbon\Carbon::parse($setting->jam_masuk)->format('H:i') : '08:00') }}" required>
+                            @error('jam_masuk')<div class="invalid-feedback">{{ $message }}</div>@enderror
                         </div>
                         <div class="col-md-6">
-                            <div class="mb-3">
-                                <label>Longitude (Bujur)</label>
-                                <input type="text" name="office_longitude" id="office_longitude" class="form-control @error('office_longitude') is-invalid @enderror" 
-                                       value="{{ old('office_longitude', $setting->office_longitude ?? '114.587919') }}" required readonly>
-                                @error('office_longitude')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                            <label class="form-label">Jam Pulang Kerja</label>
+                            <input type="time" name="jam_pulang" class="form-control @error('jam_pulang') is-invalid @enderror" 
+                                   value="{{ old('jam_pulang', $setting->jam_pulang ? \Carbon\Carbon::parse($setting->jam_pulang)->format('H:i') : '16:00') }}" required>
+                            @error('jam_pulang')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        </div>
+                    </div>
+
+                    <!-- ================= TOLERANSI & RADIUS ================= -->
+                    <div class="section-title">
+                        <i class="bi bi-sliders me-2"></i> Batasan Absensi
+                    </div>
+
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label">Toleransi Keterlambatan (menit)</label>
+                            <input type="number" name="toleransi_keterlambatan" class="form-control @error('toleransi_keterlambatan') is-invalid @enderror" 
+                                   value="{{ old('toleransi_keterlambatan', $setting->toleransi_keterlambatan ?? 15) }}" min="0" max="120" required>
+                            @error('toleransi_keterlambatan')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Radius Default Kantor (meter)</label>
+                            <input type="number" name="radius_default" id="radius_input" class="form-control @error('radius_default') is-invalid @enderror" 
+                                   value="{{ old('radius_default', $setting->radius_default ?? 100) }}" min="10" max="100000" required>
+                            @error('radius_default')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        </div>
+                    </div>
+
+                    <!-- ================= JADWAL WFO/WFH ================= -->
+                    <div class="section-title">
+                        <i class="bi bi-calendar-week me-2"></i> Jadwal Kerja (WFO & WFH)
+                    </div>
+                    <p class="text-muted mb-3" style="font-size: 13px;">Pilih hari untuk masing-masing jadwal. Hari Sabtu & Minggu otomatis dianggap libur oleh sistem.</p>
+
+                    <div class="row mb-4">
+                        <!-- WFO -->
+                        <div class="col-md-6">
+                            <div class="schedule-box bg-white">
+                                <div class="schedule-box-title text-primary">
+                                    <i class="bi bi-building me-2"></i> WFO (Wajib di Kantor)
+                                </div>
+                                <div class="d-flex flex-wrap gap-3">
+                                    <!-- Sabtu & Minggu DIHAPUS dari array -->
+                                    @foreach(['monday'=>'Senin', 'tuesday'=>'Selasa', 'wednesday'=>'Rabu', 'thursday'=>'Kamis', 'friday'=>'Jumat'] as $eng => $indo)
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" name="wfo_days[]" value="{{ $eng }}" id="wfo_{{ $eng }}"
+                                                {{ in_array($eng, old('wfo_days', $setting->wfo_days ?? ['monday', 'wednesday', 'thursday'])) ? 'checked' : '' }}>
+                                            <label class="form-check-label" for="wfo_{{ $eng }}">{{ $indo }}</label>
+                                        </div>
+                                    @endforeach
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- WFH -->
+                        <div class="col-md-6">
+                            <div class="schedule-box bg-white">
+                                <div class="schedule-box-title text-success">
+                                    <i class="bi bi-house-door me-2"></i> WFH (Bisa dari Rumah)
+                                </div>
+                                <div class="d-flex flex-wrap gap-3">
+                                    <!-- Sabtu & Minggu DIHAPUS dari array -->
+                                    @foreach(['monday'=>'Senin', 'tuesday'=>'Selasa', 'wednesday'=>'Rabu', 'thursday'=>'Kamis', 'friday'=>'Jumat'] as $eng => $indo)
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" name="wfh_days[]" value="{{ $eng }}" id="wfh_{{ $eng }}"
+                                                {{ in_array($eng, old('wfh_days', $setting->wfh_days ?? ['tuesday', 'friday'])) ? 'checked' : '' }}>
+                                            <label class="form-check-label" for="wfh_{{ $eng }}">{{ $indo }}</label>
+                                        </div>
+                                    @endforeach
+                                </div>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Container untuk Peta -->
-                    <div id="map" style="height: 400px; border-radius: 8px; border: 1px solid #ddd;" class="mb-4"></div>
+                    <!-- ================= LOKASI KANTOR ================= -->
+                    <div class="section-title">
+                        <i class="bi bi-geo-alt me-2"></i> Lokasi Kantor
+                    </div>
+                    <p class="text-muted mb-3" style="font-size: 13px;">Silakan geser Pin (ikon merah) pada peta di bawah ini untuk mengatur titik koordinat kantor yang akurat.</p>
+                    
+                    <!-- Hidden Inputs -->
+                    <input type="hidden" name="office_latitude" id="office_latitude" value="{{ old('office_latitude', $setting->office_latitude ?? '-3.3282') }}">
+                    <input type="hidden" name="office_longitude" id="office_longitude" value="{{ old('office_longitude', $setting->office_longitude ?? '114.587919') }}">
 
-                    <button type="submit" class="btn btn-primary w-100">
-                        <i class="bi bi-save"></i> Simpan Pengaturan
-                    </button>
+                    <!-- Peta -->
+                    <div id="map" class="mb-4 shadow-sm"></div>
+
+                    <!-- Tombol Simpan -->
+                    <div class="d-flex justify-content-end border-top pt-4 mt-2">
+                        <button type="submit" class="btn btn-maroon px-5">
+                            <i class="bi bi-save me-1"></i> Simpan Pengaturan
+                        </button>
+                    </div>
                 </form>
             </div>
         </div>
@@ -98,16 +237,16 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
     document.addEventListener('DOMContentLoaded', function () {
-        // Ambil nilai awal dari input
+        // Ambil nilai awal dari hidden input
         var lat = document.getElementById('office_latitude').value || -3.3282;
         var lng = document.getElementById('office_longitude').value || 114.587919;
         var radiusInput = document.getElementById('radius_input');
         var initialRadius = parseInt(radiusInput.value) || 100;
 
         // Inisialisasi peta
-        var map = L.map('map').setView([lat, lng], 16); // 16 adalah level zoom
+        var map = L.map('map').setView([lat, lng], 16); 
 
-        // Tambahkan tile layer (tampilan peta dari OpenStreetMap)
+        // Tambahkan tile layer
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
             maxZoom: 19,
             attribution: '© OpenStreetMap contributors'
@@ -118,25 +257,23 @@
             draggable: true
         }).addTo(map);
 
-        // Buat efek lingkaran radius (warna biru transparan)
+        // Buat efek lingkaran radius
         var radiusCircle = L.circle([lat, lng], {
-            color: '#0d6efd',      // Warna garis tepi
-            fillColor: '#0d6efd',  // Warna isi
-            fillOpacity: 0.2,      // Transparansi isi (0 - 1)
-            radius: initialRadius  // Radius dalam meter
+            color: '#8d1117', // Warna garis Maroon
+            fillColor: '#8d1117', // Warna isi Maroon
+            fillOpacity: 0.15, // Transparan
+            radius: initialRadius
         }).addTo(map);
 
         // Fungsi saat marker digeser
         marker.on('dragend', function (e) {
             var position = marker.getLatLng();
-            // Update nilai input
             document.getElementById('office_latitude').value = position.lat.toFixed(8);
             document.getElementById('office_longitude').value = position.lng.toFixed(8);
-            // Pindahkan lingkaran agar tetap center di pin
             radiusCircle.setLatLng(position);
         });
 
-        // Fungsi: Jika admin klik di peta, pin dan lingkaran pindah ke situ
+        // Fungsi: Jika admin klik di peta
         map.on('click', function(e) {
             marker.setLatLng(e.latlng);
             document.getElementById('office_latitude').value = e.latlng.lat.toFixed(8);
@@ -144,7 +281,7 @@
             radiusCircle.setLatLng(e.latlng);
         });
 
-        // Fungsi: Jika admin mengubah angka radius secara manual, lingkaran langsung membesar/mengecil
+        // Fungsi: Jika admin mengubah angka radius secara manual
         radiusInput.addEventListener('input', function() {
             var newRadius = parseInt(this.value) || 0;
             radiusCircle.setRadius(newRadius);

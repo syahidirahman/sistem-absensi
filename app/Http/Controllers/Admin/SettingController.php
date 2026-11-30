@@ -5,47 +5,72 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Setting;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
 
 class SettingController extends Controller
 {
     public function index()
     {
         $setting = Setting::first();
+        
+        // Jika data setting belum ada di database, buat default
         if (!$setting) {
             $setting = Setting::create([
                 'jam_masuk' => '08:00:00',
-                'jam_pulang' => '17:00:00',
+                'jam_pulang' => '16:00:00',
                 'toleransi_keterlambatan' => 15,
                 'radius_default' => 100,
+                'office_latitude' => -3.3282,
+                'office_longitude' => 114.587919,
+                'wfo_days' => ['monday', 'wednesday', 'thursday'],
+                'wfh_days' => ['tuesday', 'friday'],
             ]);
         }
+        
         return view('admin.setting.index', compact('setting'));
     }
 
     public function update(Request $request)
-{
-    $request->validate([
-        'jam_masuk' => 'required|date_format:H:i',
-        'jam_pulang' => 'required|date_format:H:i|after:jam_masuk',
-        'toleransi_keterlambatan' => 'required|integer|min:0|max:120',
-        'radius_default' => 'required|integer|min:10|max:10000',
-        'office_latitude' => 'required|numeric',  // Validasi baru
-        'office_longitude' => 'required|numeric', // Validasi baru
-    ]);
+    {
+        // 1. Validasi semua input
+        $validator = Validator::make($request->all(), [
+            'jam_masuk' => 'required|date_format:H:i',
+            'jam_pulang' => 'required|date_format:H:i|after:jam_masuk',
+            'toleransi_keterlambatan' => 'required|integer|min:0|max:120',
+            'radius_default' => 'required|integer|min:10|max:100000',
+            'office_latitude' => 'required|numeric',
+            'office_longitude' => 'required|numeric',
+            'wfo_days' => 'nullable|array',
+            'wfh_days' => 'nullable|array',
+        ]);
 
-    $setting = Setting::first();
-    if (!$setting) {
-        $setting = new Setting();
+        if ($validator->fails()) {
+            return redirect()->back()->withErrors($validator)->withInput();
+        }
+
+        // 2. Ambil data setting, jika belum ada buat baru
+        $setting = Setting::first();
+        if (!$setting) {
+            $setting = new Setting();
+        }
+
+        // 3. Simpan Data
+        $setting->jam_masuk = $request->jam_masuk . ':00';
+        $setting->jam_pulang = $request->jam_pulang . ':00';
+        $setting->toleransi_keterlambatan = $request->toleransi_keterlambatan;
+        $setting->radius_default = $request->radius_default;
+        
+        // Simpan Koordinat Peta (Penting agar tidak kembali ke posisi awal)
+        $setting->office_latitude = $request->office_latitude;
+        $setting->office_longitude = $request->office_longitude;
+        
+        // Simpan Jadwal WFO & WFH
+        $setting->wfo_days = $request->wfo_days ?? [];
+        $setting->wfh_days = $request->wfh_days ?? [];
+        
+        // 4. Eksekusi simpan ke database
+        $setting->save();
+
+        return redirect()->route('admin.setting.index')->with('success', 'Pengaturan sistem berhasil disimpan!');
     }
-
-    $setting->jam_masuk = $request->jam_masuk . ':00';
-    $setting->jam_pulang = $request->jam_pulang . ':00';
-    $setting->toleransi_keterlambatan = $request->toleransi_keterlambatan;
-    $setting->radius_default = $request->radius_default;
-    $setting->office_latitude = $request->office_latitude;   // Simpan
-    $setting->office_longitude = $request->office_longitude; // Simpan
-    $setting->save();
-
-    return redirect()->route('admin.setting.index')->with('success', 'Pengaturan berhasil disimpan!');
-}
 }
