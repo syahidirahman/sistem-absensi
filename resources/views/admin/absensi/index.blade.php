@@ -215,11 +215,7 @@
                             @endif
                         </td>
                         <td>
-
                             @if($a->check_in_time && $setting && $setting->jam_masuk)
-
-                           @if($a->check_in_time && $setting && $setting->jam_masuk)
-
     @php
         $jamMasuk = \Carbon\Carbon::parse($setting->jam_masuk);
         $toleransi = $setting->toleransi_keterlambatan ?? 0;

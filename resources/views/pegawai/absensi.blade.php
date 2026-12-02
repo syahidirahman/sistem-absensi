@@ -127,268 +127,773 @@
                         <!-- JAVASCRIPT ABSENSI -->
                         <script src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
 <script>
-    const video = document.getElementById('video');
-    const overlay = document.getElementById('overlay');
-    const canvas = document.getElementById('canvas');
-    const statusDiv = document.getElementById('status');
-    const locationDiv = document.getElementById('location');
-    const checkInBtn = document.getElementById('checkInBtn');
-    const checkOutBtn = document.getElementById('checkOutBtn');
 
-    let currentLocation = null;
-    let currentDescriptor = null;
-    let isVerified = false;
-    let isBlinked = false; // Status kedipan mata
-    let isProcessing = false; 
-    let isCheckedIn = {{ $isCheckedIn ? 'true' : 'false' }};
-    let isCheckedOut = {{ $isCheckedOut ? 'true' : 'false' }};
-    const token = '{{ auth()->user()->createToken("web-token")->plainTextToken }}';
 
-    // --- FUNGSI ANTI SPOOFING (DETEKSI KEDIP) ---
-    let blinkCounter = 0;
-    let blinkState = false;
+const video = document.getElementById('video');
+const overlay = document.getElementById('overlay');
+const canvas = document.getElementById('canvas');
+const statusDiv = document.getElementById('status');
+const locationDiv = document.getElementById('location');
+const checkInBtn = document.getElementById('checkInBtn');
+const checkOutBtn = document.getElementById('checkOutBtn');
 
-    function euclideanDistance(point1, point2) {
-        return Math.sqrt(Math.pow(point1.x - point2.x, 2) + Math.pow(point1.y - point2.y, 2));
+let currentLocation = null;
+let currentDescriptor = null;
+let isVerified = false;
+let isProcessing = false;
+
+let isCheckedIn = {{ $isCheckedIn ? 'true' : 'false' }};
+let isCheckedOut = {{ $isCheckedOut ? 'true' : 'false' }};
+
+const token = '{{ auth()->user()->createToken("web-token")->plainTextToken }}';
+
+// Pengaturan deteksi gerakan kepala
+const CALIBRATION_SAMPLES = 20;
+const MOVEMENT_THRESHOLD = 0.12;
+const CENTER_THRESHOLD = 0.055;
+const REQUIRED_FRAMES = 2;
+const FACE_LOST_TOLERANCE = 2500;
+
+let baselineSamples = [];
+let headBaseline = null;
+let smoothedHeadPosition = null;
+
+let movementDetected = false;
+let movementFrames = 0;
+let centerFrames = 0;
+let lastFaceDetectedAt = Date.now();
+
+let detectionBusy = false;
+let verificationBusy = false;
+
+// ==========================================
+// STATUS
+// ==========================================
+
+function updateStatus(text, type) {
+    statusDiv.innerText = text;
+    statusDiv.className = `status-box status-${type} mb-3`;
+}
+
+// ==========================================
+// RESET KALIBRASI
+// ==========================================
+
+function resetHeadCalibration() {
+    baselineSamples = [];
+    headBaseline = null;
+    smoothedHeadPosition = null;
+
+    movementDetected = false;
+    movementFrames = 0;
+    centerFrames = 0;
+}
+
+// ==========================================
+// MENGAMBIL POSISI KEPALA
+// ==========================================
+
+function getHeadPosition(landmarks) {
+    const nose = landmarks.getNose();
+    const leftEye = landmarks.getLeftEye();
+    const rightEye = landmarks.getRightEye();
+
+    if (!nose.length || !leftEye.length || !rightEye.length) {
+        return null;
     }
 
-    function calculateEAR(eye) {
-        // Eye Aspect Ratio (Rumus Deteksi Kedipan)
-        const vertical1 = euclideanDistance(eye[1], eye[5]);
-        const vertical2 = euclideanDistance(eye[2], eye[4]);
-        const horizontal = euclideanDistance(eye[0], eye[3]);
-        return (vertical1 + vertical2) / (2.0 * horizontal);
+    const noseCenter = nose[3];
+
+    const leftEyeCenter = {
+        x: leftEye.reduce((sum, point) => sum + point.x, 0) / leftEye.length,
+        y: leftEye.reduce((sum, point) => sum + point.y, 0) / leftEye.length
+    };
+
+    const rightEyeCenter = {
+        x: rightEye.reduce((sum, point) => sum + point.x, 0) / rightEye.length,
+        y: rightEye.reduce((sum, point) => sum + point.y, 0) / rightEye.length
+    };
+
+    const eyeCenterX = (leftEyeCenter.x + rightEyeCenter.x) / 2;
+    const eyeDistance = Math.abs(rightEyeCenter.x - leftEyeCenter.x);
+
+    if (eyeDistance < 1) {
+        return null;
     }
 
-    async function startCamera() {
-        try {
-            const stream = await navigator.mediaDevices.getUserMedia({ 
-                video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } } 
-            });
-            video.srcObject = stream;
-            updateStatus('✅ Kamera aktif. Posisikan wajah Anda.', 'waiting');
-        } catch (err) {
-            updateStatus('❌ Gagal akses kamera: ' + err.message, 'error');
+    return (noseCenter.x - eyeCenterX) / eyeDistance;
+}
+
+// ==========================================
+// DETEKSI GERAKAN KEPALA
+// ==========================================
+
+function updateHeadMovement(position) {
+
+    // Tahap 1: Mengambil posisi awal wajah
+    if (headBaseline === null) {
+
+        baselineSamples.push(position);
+
+        updateStatus(
+            `Kalibrasi wajah ${baselineSamples.length}/${CALIBRATION_SAMPLES}. Hadapkan wajah ke kamera.`,
+            'processing'
+        );
+
+        if (baselineSamples.length >= CALIBRATION_SAMPLES) {
+
+            const sorted = [...baselineSamples].sort((a, b) => a - b);
+
+            headBaseline = sorted[
+                Math.floor(sorted.length / 2)
+            ];
+
+            smoothedHeadPosition = headBaseline;
+
+            updateStatus(
+                'Posisi awal tersimpan. Gerakkan kepala sedikit ke kiri atau kanan.',
+                'waiting'
+            );
         }
-    }
-    startCamera();
 
-    async function loadModels() {
-        try {
-            const MODEL_URL = 'https://raw.githubusercontent.com/justadudewhohacks/face-api.js/master/weights/';
-            await faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL);
-            await faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL);
-            await faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL);
-        } catch (err) {
-            console.error('Gagal load model', err);
-        }
+        return false;
     }
 
-    Promise.all([loadModels(), new Promise(resolve => video.addEventListener('loadeddata', resolve))]).then(() => {
-        startRealTimeDetection();
-    });
+    // Tahap 2: Menghaluskan perubahan posisi
+    smoothedHeadPosition =
+        (smoothedHeadPosition * 0.55) +
+        (position * 0.45);
 
-    function startRealTimeDetection() {
-        const options = new faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.4 });
-        const displaySize = { width: video.clientWidth, height: video.clientHeight };
-        faceapi.matchDimensions(overlay, displaySize);
+    const movement = smoothedHeadPosition - headBaseline;
+    const absoluteMovement = Math.abs(movement);
 
-        setInterval(async () => {
-            if (video.readyState !== 4 || isProcessing || isCheckedOut) return; 
+    // Tahap 3: Mendeteksi gerakan kepala
+    if (!movementDetected) {
 
-            try {
-                const detection = await faceapi.detectSingleFace(video, options)
-                    .withFaceLandmarks()
-                    .withFaceDescriptor();
+        if (absoluteMovement >= MOVEMENT_THRESHOLD) {
 
-                const ctx = overlay.getContext('2d');
-                ctx.clearRect(0, 0, overlay.width, overlay.height);
+            movementFrames++;
 
-                if (detection) {
-                    currentDescriptor = Array.from(detection.descriptor);
-                    
-                    // Gambar kotak deteksi
-                    const resizedDetections = faceapi.resizeResults(detection, displaySize);
-                    faceapi.draw.drawDetections(overlay, resizedDetections);
+            if (movementFrames >= REQUIRED_FRAMES) {
 
-                    // --- LOGIKA MENDETEKSI KEDIPAN ---
-                    if (!isBlinked) {
-                        const landmarks = detection.landmarks;
-                        const leftEye = landmarks.getLeftEye();
-                        const rightEye = landmarks.getRightEye();
-                        
-                        const leftEAR = calculateEAR(leftEye);
-                        const rightEAR = calculateEAR(rightEye);
-                        const ear = (leftEAR + rightEAR) / 2.0;
+                movementDetected = true;
+                movementFrames = 0;
 
-                        // Jika mata menutup (EAR < 0.2)
-                        if (ear < 0.2) {
-                            blinkState = true;
-                        } 
-                        // Jika mata terbuka kembali setelah menutup
-                        else if (ear > 0.25 && blinkState) {
-                            isBlinked = true;
-                            blinkState = false;
-                            updateStatus('✅ Kedipan terdeteksi! Wajah terverifikasi.', 'success');
-                            
-                            if (!isCheckedIn && !isCheckedOut) {
-                                checkInBtn.disabled = false;
-                            } else if (isCheckedIn && !isCheckedOut) {
-                                checkOutBtn.disabled = false;
-                            }
-                        } else {
-                            updateStatus('⏳ Harap berkedip untuk verifikasi keaslian wajah...', 'waiting');
-                            if (!isCheckedIn) checkInBtn.disabled = true;
-                            checkOutBtn.disabled = true;
-                        }
-                    }
-
-                    if (!isVerified && isBlinked) {
-                        autoVerify();
-                    }
-                } else {
-                    currentDescriptor = null;
-                    isBlinked = false; // Reset jika wajah hilang
-                    if (!isVerified) {
-                        updateStatus('❌ Arahkan wajah ke tengah kamera', 'error');
-                        if (!isCheckedIn) checkInBtn.disabled = true;
-                        checkOutBtn.disabled = true;
-                    }
-                }
-            } catch (e) {}
-        }, 300); 
-    }
-
-    async function autoVerify() {
-        if (!currentDescriptor || isVerified || isProcessing) return;
-        
-        isProcessing = true;
-        updateStatus('⏳ Memverifikasi data wajah...', 'processing');
-
-        try {
-            const response = await fetch('/api/attendance/verify', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Accept': 'application/json',
-                    'Authorization': 'Bearer ' + token,
-                },
-                body: JSON.stringify({ descriptor: currentDescriptor })
-            });
-            
-            const text = await response.text(); 
-            let data = {};
-            try { data = JSON.parse(text); } catch (e) {}
-
-            if (response.ok && data.valid) {
-                isVerified = true;
-                updateStatus('✅ Wajah dikenali!', 'success');
-            } else {
-                updateStatus('❌ Wajah tidak dikenali', 'error');
-                isBlinked = false; // Minta kedip ulang jika gagal
-                if (!isCheckedIn) checkInBtn.disabled = true;
-                checkOutBtn.disabled = true;
+                updateStatus(
+                    'Gerakan terdeteksi. Kembalikan kepala ke posisi tengah.',
+                    'processing'
+                );
             }
-        } catch (error) {
-            updateStatus('❌ Gagal koneksi server', 'error');
-        } finally {
-            isProcessing = false; 
-        }
-    }
 
-    function getLocation() {
-        if (navigator.geolocation) {
-            navigator.geolocation.getCurrentPosition(
-                (pos) => {
-                    currentLocation = { latitude: pos.coords.latitude, longitude: pos.coords.longitude };
-                    locationDiv.innerText = `${pos.coords.latitude.toFixed(6)}, ${pos.coords.longitude.toFixed(6)}`;
-                },
-                (err) => { locationDiv.innerText = 'Gagal ambil lokasi (Izinkan GPS)'; },
-                { enableHighAccuracy: true, timeout: 5000 } // Ubah ke true agar lebih akurat
+        } else {
+
+            movementFrames = 0;
+
+            updateStatus(
+                'Gerakkan kepala sedikit ke kiri atau kanan.',
+                'waiting'
+            );
+        }
+
+    } else {
+
+        // Tahap 4: Mendeteksi kepala kembali ke tengah
+        if (absoluteMovement <= CENTER_THRESHOLD) {
+
+            centerFrames++;
+
+            if (centerFrames >= REQUIRED_FRAMES) {
+                return true;
+            }
+
+            updateStatus(
+                'Bagus! Pertahankan posisi kepala di tengah.',
+                'processing'
+            );
+
+        } else {
+
+            centerFrames = 0;
+
+            updateStatus(
+                'Kembalikan kepala ke posisi tengah.',
+                'processing'
             );
         }
     }
-    getLocation();
-    setInterval(getLocation, 10000);
 
-    async function sendAttendance(action) {
-        if (isProcessing) return;
-        if (!isVerified || !isBlinked) { alert('Wajah belum diverifikasi sempurna'); return; }
-        if (!currentLocation) { alert('Lokasi GPS belum didapatkan'); return; }
+    return false;
+}
 
-        isProcessing = true;
-        updateStatus('⏳ Memproses absensi...', 'processing');
-        checkInBtn.disabled = true;
-        checkOutBtn.disabled = true;
+// ==========================================
+// AKSES KAMERA
+// ==========================================
 
-        canvas.width = video.videoWidth;
-        canvas.height = video.videoHeight;
-        const ctx = canvas.getContext('2d');
-        ctx.translate(canvas.width, 0);
-        ctx.scale(-1, 1);
-        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-        const photoData = canvas.toDataURL('image/jpeg', 0.7); 
+async function startCamera() {
 
-        const url = action === 'in' ? '/api/attendance/check-in' : '/api/attendance/check-out';
+    try {
+
+        const stream = await navigator.mediaDevices.getUserMedia({
+            video: {
+                facingMode: 'user',
+                width: { ideal: 640 },
+                height: { ideal: 480 }
+            }
+        });
+
+        video.srcObject = stream;
+
+        await video.play();
+
+        updateStatus(
+            'Kamera aktif. Posisikan wajah di tengah.',
+            'waiting'
+        );
+
+        return true;
+
+    } catch (err) {
+
+        console.error('Kamera gagal:', err);
+
+        updateStatus(
+            'Kamera tidak dapat diakses. Periksa izin kamera.',
+            'error'
+        );
+
+        return false;
+    }
+}
+
+// ==========================================
+// MEMUAT MODEL FACE API
+// ==========================================
+
+async function loadModels() {
+
+    const MODEL_URL =
+        'https://raw.githubusercontent.com/justadudewhohacks/face-api.js/master/weights/';
+
+    try {
+
+        await faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL);
+
+        await faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL);
+
+        await faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL);
+
+        return true;
+
+    } catch (err) {
+
+        console.error('Gagal memuat model:', err);
+
+        updateStatus(
+            'Gagal memuat model deteksi wajah.',
+            'error'
+        );
+
+        return false;
+    }
+}
+
+// ==========================================
+// DETEKSI WAJAH REAL-TIME
+// ==========================================
+
+async function startRealTimeDetection() {
+
+    const options = new faceapi.TinyFaceDetectorOptions({
+        inputSize: 320,
+        scoreThreshold: 0.4
+    });
+
+    const displaySize = {
+        width: video.clientWidth,
+        height: video.clientHeight
+    };
+
+    faceapi.matchDimensions(overlay, displaySize);
+
+    const ctx = overlay.getContext('2d');
+
+    setInterval(async () => {
+
+        if (
+            detectionBusy ||
+            video.readyState !== 4 ||
+            isProcessing ||
+            isCheckedOut ||
+            isVerified
+        ) {
+            return;
+        }
+
+        detectionBusy = true;
 
         try {
-            const response = await fetch(url, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Accept': 'application/json',
-                    'Authorization': 'Bearer ' + token,
-                },
-                body: JSON.stringify({
-                    latitude: currentLocation.latitude,
-                    longitude: currentLocation.longitude,
-                    descriptor: currentDescriptor,
-                    photo: photoData
-                })
-            });
 
-            const text = await response.text();
-            let data = {};
-            try { data = JSON.parse(text); } catch (e) { 
-                alert('Server Error: ' + text.substring(0, 100)); 
-                isProcessing = false;
+            const detection = await faceapi
+                .detectSingleFace(video, options)
+                .withFaceLandmarks()
+                .withFaceDescriptor();
+
+            ctx.clearRect(
+                0,
+                0,
+                overlay.width,
+                overlay.height
+            );
+
+            // Wajah tidak ditemukan
+            if (!detection) {
+
+                currentDescriptor = null;
+
+                if (
+                    Date.now() - lastFaceDetectedAt >
+                    FACE_LOST_TOLERANCE
+                ) {
+
+                    resetHeadCalibration();
+
+                    updateStatus(
+                        'Wajah tidak terdeteksi. Posisikan kembali wajah di kamera.',
+                        'waiting'
+                    );
+
+                } else {
+
+                    updateStatus(
+                        'Wajah sementara tidak terlihat. Posisikan kembali.',
+                        'processing'
+                    );
+                }
+
                 return;
             }
-            
-            if (response.ok) {
-                alert(data.message);
-                if (action === 'in') {
-                    isCheckedIn = true;
-                    isBlinked = false;
-                    isVerified = false;
-                    updateStatus('✅ Check-In berhasil. Silakan berkedip lagi untuk Check-Out.', 'success');
-                    isProcessing = false;
-                    checkInBtn.disabled = true;
-                    checkOutBtn.disabled = true;
-                } else {
-                    isCheckedOut = true;
-                    alert('Check-out berhasil!');
-                    window.location.href = '{{ route("pegawai.dashboard") }}';
-                }
-            } else {
-                alert('Error: ' + (data.message || 'Gagal memproses'));
-                isProcessing = false;
+
+            lastFaceDetectedAt = Date.now();
+
+            // Menyimpan descriptor wajah
+            currentDescriptor = Array.from(
+                detection.descriptor
+            );
+
+            const resized = faceapi.resizeResults(
+                detection,
+                displaySize
+            );
+
+            faceapi.draw.drawDetections(
+                overlay,
+                resized
+            );
+
+            // Mengambil posisi kepala
+            const position = getHeadPosition(
+                detection.landmarks
+            );
+
+            if (position === null) {
+
+                updateStatus(
+                    'Posisikan wajah dengan jelas di depan kamera.',
+                    'waiting'
+                );
+
+                return;
+            }
+
+            // Memeriksa gerakan kepala
+            const completed = updateHeadMovement(position);
+
+            // Verifikasi setelah gerakan selesai
+            if (completed && !verificationBusy) {
+
+                await autoVerify();
+            }
+
+        } catch (err) {
+
+            console.error('Deteksi wajah gagal:', err);
+
+        } finally {
+
+            detectionBusy = false;
+        }
+
+    }, 150);
+}
+
+// ==========================================
+// VERIFIKASI WAJAH KE SERVER
+// ==========================================
+
+async function autoVerify() {
+
+    if (
+        verificationBusy ||
+        isVerified ||
+        !currentDescriptor
+    ) {
+        return;
+    }
+
+    verificationBusy = true;
+
+    updateStatus(
+        'Memverifikasi identitas wajah...',
+        'processing'
+    );
+
+    try {
+
+        const response = await fetch('/api/attendance/verify', {
+            method: 'POST',
+
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'Authorization': 'Bearer ' + token
+            },
+
+            body: JSON.stringify({
+                descriptor: currentDescriptor
+            })
+        });
+
+        const text = await response.text();
+
+        let data = {};
+
+        try {
+            data = JSON.parse(text);
+        } catch (e) {
+            throw new Error('Respons server tidak valid.');
+        }
+
+        if (response.ok && data.valid) {
+
+            isVerified = true;
+
+            updateStatus(
+                'Wajah berhasil diverifikasi. Anda dapat melakukan absensi.',
+                'success'
+            );
+
+            if (!isCheckedIn && !isCheckedOut) {
+
                 checkInBtn.disabled = false;
+                checkOutBtn.disabled = true;
+
+            } else if (isCheckedIn && !isCheckedOut) {
+
+                checkInBtn.disabled = true;
                 checkOutBtn.disabled = false;
             }
-        } catch (error) {
-            alert('Gagal koneksi: ' + error.message);
-            isProcessing = false;
+
+        } else {
+
+            resetHeadCalibration();
+
+            updateStatus(
+                data.message ||
+                'Wajah tidak dikenali. Silakan ulangi verifikasi.',
+                'error'
+            );
         }
+
+    } catch (err) {
+
+        console.error('Verifikasi gagal:', err);
+
+        resetHeadCalibration();
+
+        updateStatus(
+            'Verifikasi gagal. Silakan coba kembali.',
+            'error'
+        );
+
+    } finally {
+
+        verificationBusy = false;
+    }
+}
+
+// ==========================================
+// PROSES CHECK-IN DAN CHECK-OUT
+// ==========================================
+
+async function sendAttendance(action) {
+
+    if (
+        isProcessing ||
+        !isVerified ||
+        !currentDescriptor ||
+        !currentLocation
+    ) {
+        return;
     }
 
-    function updateStatus(text, type) {
-        statusDiv.innerText = text;
-        statusDiv.className = `status-box status-${type} mb-3`;
+    if (action === 'in' && (isCheckedIn || isCheckedOut)) {
+        return;
     }
 
-    checkInBtn.addEventListener('click', () => sendAttendance('in'));
-    checkOutBtn.addEventListener('click', () => sendAttendance('out'));
+    if (action === 'out' && (!isCheckedIn || isCheckedOut)) {
+        return;
+    }
+
+    isProcessing = true;
+
+    checkInBtn.disabled = true;
+    checkOutBtn.disabled = true;
+
+    // Memastikan kamera siap
+    if (!video.videoWidth || !video.videoHeight) {
+
+        updateStatus(
+            'Kamera belum siap. Silakan coba kembali.',
+            'error'
+        );
+
+        isProcessing = false;
+
+        checkInBtn.disabled = !(isVerified && !isCheckedIn && !isCheckedOut);
+
+        checkOutBtn.disabled = !(isVerified && isCheckedIn && !isCheckedOut);
+
+        return;
+    }
+
+    // Mengambil foto dari kamera
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+
+    const ctx = canvas.getContext('2d');
+
+    ctx.translate(canvas.width, 0);
+    ctx.scale(-1, 1);
+
+    ctx.drawImage(
+        video,
+        0,
+        0,
+        canvas.width,
+        canvas.height
+    );
+
+    const photoData = canvas.toDataURL(
+        'image/jpeg',
+        0.7
+    );
+
+    const url = action === 'in'
+        ? '/api/attendance/check-in'
+        : '/api/attendance/check-out';
+
+    try {
+
+        const response = await fetch(url, {
+            method: 'POST',
+
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'Authorization': 'Bearer ' + token
+            },
+
+            body: JSON.stringify({
+
+                latitude: currentLocation.latitude,
+                longitude: currentLocation.longitude,
+
+                descriptor: currentDescriptor,
+                photo: photoData
+            })
+        });
+
+        const text = await response.text();
+
+        let data = {};
+
+        try {
+
+            data = JSON.parse(text);
+
+        } catch (e) {
+
+            throw new Error(
+                'Respons server tidak valid: ' +
+                text.substring(0, 100)
+            );
+        }
+
+        if (response.ok) {
+
+            alert(data.message);
+
+            if (action === 'in') {
+
+                isCheckedIn = true;
+                isVerified = false;
+
+                resetHeadCalibration();
+
+                updateStatus(
+                    'Check-In berhasil. Lakukan verifikasi gerakan kepala untuk Check-Out.',
+                    'success'
+                );
+
+                checkInBtn.disabled = true;
+                checkOutBtn.disabled = true;
+
+                isProcessing = false;
+
+            } else {
+
+                isCheckedOut = true;
+
+                alert('Check-Out berhasil!');
+
+                window.location.href =
+                    '{{ route("pegawai.dashboard") }}';
+            }
+
+        } else {
+
+            throw new Error(
+                data.message || 'Gagal memproses absensi.'
+            );
+        }
+
+    } catch (error) {
+
+        console.error('Absensi gagal:', error);
+
+        alert(error.message);
+
+        isProcessing = false;
+
+        checkInBtn.disabled = !(!isCheckedIn && !isCheckedOut);
+
+        checkOutBtn.disabled = !(isCheckedIn && !isCheckedOut);
+    }
+}
+
+// ==========================================
+// MENGAMBIL LOKASI GPS
+// ==========================================
+
+async function getCurrentLocation() {
+
+    if (!navigator.geolocation) {
+
+        updateStatus(
+            'Browser tidak mendukung lokasi.',
+            'error'
+        );
+
+        return false;
+    }
+
+    return new Promise((resolve) => {
+
+        navigator.geolocation.getCurrentPosition(
+
+            (position) => {
+
+                currentLocation = {
+                    latitude: position.coords.latitude,
+                    longitude: position.coords.longitude
+                };
+
+                locationDiv.innerText =
+                    'Lokasi berhasil diperoleh.';
+
+                resolve(true);
+            },
+
+            (error) => {
+
+                console.error('Lokasi gagal:', error);
+
+                currentLocation = null;
+
+                locationDiv.innerText =
+                    'Lokasi tidak tersedia.';
+
+                updateStatus(
+                    'Izinkan akses lokasi untuk melakukan absensi.',
+                    'error'
+                );
+
+                resolve(false);
+            },
+
+            {
+                enableHighAccuracy: true,
+                timeout: 15000,
+                maximumAge: 0
+            }
+        );
+    });
+}
+
+// ==========================================
+// EVENT TOMBOL ABSENSI
+// ==========================================
+
+checkInBtn.addEventListener('click', () => {
+    sendAttendance('in');
+});
+
+checkOutBtn.addEventListener('click', () => {
+    sendAttendance('out');
+});
+
+// ==========================================
+// INISIALISASI SISTEM
+// ==========================================
+
+async function initializeAttendance() {
+
+    checkInBtn.disabled = true;
+    checkOutBtn.disabled = true;
+
+    // 1. Memastikan lokasi tersedia
+    const locationReady = await getCurrentLocation();
+
+    if (!locationReady) {
+        return;
+    }
+
+    // 2. Memuat model deteksi wajah
+    updateStatus(
+        'Memuat model deteksi wajah...',
+        'processing'
+    );
+
+    const modelsLoaded = await loadModels();
+
+    if (!modelsLoaded) {
+        return;
+    }
+
+    // 3. Mengaktifkan kamera
+    const cameraReady = await startCamera();
+
+    if (!cameraReady) {
+        return;
+    }
+
+    // 4. Memulai deteksi wajah
+    startRealTimeDetection();
+}
+
+// Jalankan sistem
+initializeAttendance();
+
 </script>
                     @endif
 
