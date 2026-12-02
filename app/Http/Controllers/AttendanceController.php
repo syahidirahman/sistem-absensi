@@ -57,11 +57,11 @@ class AttendanceController extends Controller
     public function checkIn(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'latitude' => 'required|numeric',
-            'longitude' => 'required|numeric',
-            'descriptor' => 'required|array',
-            'photo' => 'nullable|string',
-        ]);
+    'latitude' => 'required|numeric',
+    'longitude' => 'required|numeric',
+    'descriptor' => 'required|array|size:128', // <-- VALIDASI KETAT: Harus 128 angka
+    'photo' => 'required|string|starts_with:data:image/jpeg;base64', // <-- Wajib berupa gambar valid
+]);
 
         if ($validator->fails()) {
             return response()->json(['errors' => $validator->errors()], 422);
@@ -164,36 +164,54 @@ class AttendanceController extends Controller
     }
 
     public function checkOut(Request $request)
-    {
-        $validator = Validator::make($request->all(), [
-            'latitude' => 'required|numeric',
-            'longitude' => 'required|numeric',
-            'descriptor' => 'required|array',
-            'photo' => 'nullable|string',
-        ]);
+{
+    $validator = Validator::make($request->all(), [
+    'latitude' => 'required|numeric',
+    'longitude' => 'required|numeric',
+    'descriptor' => 'required|array|size:128', // <-- VALIDASI KETAT: Harus 128 angka
+    'photo' => 'required|string|starts_with:data:image/jpeg;base64', // <-- Wajib berupa gambar valid
+]);
 
-        if ($validator->fails()) {
-            return response()->json(['errors' => $validator->errors()], 422);
+    if ($validator->fails()) {
+        return response()->json(['errors' => $validator->errors()], 422);
+    }
+
+    $user = $this->verifyFaceForLoggedInUser($request->descriptor);
+    if (!$user) {
+        return response()->json(['message' => 'Wajah tidak cocok atau belum terdaftar'], 401);
+    }
+
+    $today = now()->toDateString();
+    $attendance = Attendance::where('user_id', $user->id)
+                            ->whereDate('check_in_time', $today)
+                            ->first();
+
+    if (!$attendance) {
+        return response()->json(['message' => 'Anda belum check-in hari ini'], 404);
+    }
+
+    if ($attendance->check_out_time) {
+        return response()->json(['message' => 'Anda sudah check-out'], 409);
+    }
+
+    $setting = Setting::first();
+    $office = Office::first();
+    
+    // === LOGIKA KOMPENSASI KETERLAMBATAN ===
+    if ($setting && $setting->jam_masuk && $setting->jam_pulang) {
+        $jamMasuk = \Carbon\Carbon::parse($setting->jam_masuk);
+        $toleransi = $setting->toleransi_keterlambatan ?? 0;
+        $batasTepatWaktu = $jamMasuk->copy()->addMinutes($toleransi);
+
+        $checkInTime = \Carbon\Carbon::parse($attendance->check_in_time);
+        $selisihTelat = 0;
+
+        // Jika check-in melewati batas toleransi
+        if ($checkInTime->gt($batasTepatWaktu)) {
+            $selisihTelat = abs(round($checkInTime->diffInMinutes($batasTepatWaktu)));
         }
 
-        $user = $this->verifyFaceForLoggedInUser($request->descriptor);
-        if (!$user) {
-            return response()->json(['message' => 'Wajah tidak cocok atau belum terdaftar'], 401);
-        }
-
-        $dateToday = now()->toDateString();
-        $attendance = Attendance::where('user_id', $user->id)
-                                ->whereDate('check_in_time', $dateToday)
-                                ->first();
-
-        if (!$attendance) {
-            return response()->json(['message' => 'Anda belum check-in hari ini'], 404);
-        }
-
-        if ($attendance->check_out_time) {
-            return response()->json(['message' => 'Anda sudah check-out'], 409);
-        }
-
+        perbaikan-sistem-absensi
         $setting = Setting::first();
         $office = Office::first();
         
@@ -221,7 +239,6 @@ class AttendanceController extends Controller
                 ], 403);
             }
         }
-        // =======================================
 
         $todayName = strtolower(now()->format('l'));
         $wfoDays = $setting->wfo_days ?? ['monday', 'wednesday', 'thursday'];
@@ -238,36 +255,68 @@ class AttendanceController extends Controller
                 $office_lat,
                 $office_lng
             );
+=======
+        // Jam pulang standar + menit keterlambatan
+        $jamPulangStandar = \Carbon\Carbon::parse($setting->jam_pulang);
+        $jamPulangDisesuaikan = $jamPulangStandar->copy()->addMinutes($selisihTelat);
+        main
 
-            if ($distance > $radius) {
-                return response()->json([
-                    'message' => 'Hari ini jadwal WFO. Anda di luar radius untuk check-out.',
-                    'distance' => round($distance, 2),
-                    'radius' => $radius
-                ], 403);
-            }
+        // Cek apakah sekarang sudah melewati jam pulang yang disesuaikan
+        if (now()->lt($jamPulangDisesuaikan)) {
+            $formatJamPulang = $jamPulangDisesuaikan->format('H:i');
+            return response()->json([
+                'message' => "Belum bisa check-out. Anda terlambat {$selisihTelat} menit hari ini, sehingga jam pulang Anda disesuaikan menjadi pukul {$formatJamPulang} WITA."
+            ], 403);
         }
-
-        $attendance->check_out_time = now();
-        $attendance->save();
-
-        if ($request->photo) {
-            try {
-                $imageData = base64_decode(preg_replace('#^data:image/\w+;base64,#i', '', $request->photo));
-                $filename = 'checkout_' . $user->id . '_' . time() . '.jpg';
-                Storage::disk('public')->put('attendance_photos/' . $filename, $imageData);
-                $attendance->photo_out = 'attendance_photos/' . $filename;
-                $attendance->save();
-            } catch (\Exception $e) {
-                \Log::error('Gagal simpan foto out: ' . $e->getMessage());
-            }
-        }
-
-        return response()->json([
-            'message' => 'Check-out berhasil!',
-            'attendance' => $attendance
-        ]);
     }
+    // =======================================
+
+    // Validasi Radius
+    $todayName = strtolower(now()->format('l'));
+    $wfoDays = $setting->wfo_days ?? ['monday', 'wednesday', 'thursday'];
+    $isWfo = in_array($todayName, $wfoDays);
+
+    if ($isWfo) {
+        $office_lat = $setting->office_latitude ?? ($office->latitude ?? 0);
+        $office_lng = $setting->office_longitude ?? ($office->longitude ?? 0);
+        $radius = $setting->radius_default ?? ($office->radius ?? 100);
+
+        $distance = $this->haversineDistance(
+            $request->latitude,
+            $request->longitude,
+            $office_lat,
+            $office_lng
+        );
+
+        if ($distance > $radius) {
+            return response()->json([
+                'message' => 'Hari ini jadwal WFO. Anda di luar radius untuk check-out.',
+                'distance' => round($distance, 2),
+                'radius' => $radius
+            ], 403);
+        }
+    }
+
+    $attendance->check_out_time = now();
+    $attendance->save();
+
+    if ($request->photo) {
+        try {
+            $imageData = base64_decode(preg_replace('#^data:image/\w+;base64,#i', '', $request->photo));
+            $filename = 'checkout_' . $user->id . '_' . time() . '.jpg';
+            Storage::disk('public')->put('attendance_photos/' . $filename, $imageData);
+            $attendance->photo_out = 'attendance_photos/' . $filename;
+            $attendance->save();
+        } catch (\Exception $e) {
+            \Log::error('Gagal simpan foto out: ' . $e->getMessage());
+        }
+    }
+
+    return response()->json([
+        'message' => 'Check-out berhasil!',
+        'attendance' => $attendance
+    ]);
+}
 
     public function verify(Request $request)
     {

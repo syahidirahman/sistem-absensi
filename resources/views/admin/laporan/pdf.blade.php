@@ -43,6 +43,7 @@
         .tanda-tangan td { vertical-align: top; }
         .ttd-space { height: 60px; }
         .ttd-nama { font-weight: bold; text-decoration: underline; }
+
     </style>
 </head>
 <body>
@@ -58,6 +59,7 @@
                 @if(file_exists($logoPath))
                     <img src="{{ $logoPath }}" style="width: 70px;" alt="Logo Bawaslu">
                 @else
+
                     <!-- Placeholder jika logo belum ada di folder public/images -->
                     <div style="border: 1px dashed #ccc; padding: 10px; font-size: 8px;">LOGO<br>BAWASLU</div>
                 @endif
@@ -79,6 +81,7 @@
     <table class="info-periode">
         <tr>
             <!-- Menggunakan Carbon::parse aman untuk string tanggal -->
+
             <td width="15%"><strong>Periode</strong></td>
             <td width="35%">: {{ \Carbon\Carbon::parse($request->tanggal_mulai)->format('d F Y') }} s/d {{ \Carbon\Carbon::parse($request->tanggal_selesai)->format('d F Y') }}</td>
             
