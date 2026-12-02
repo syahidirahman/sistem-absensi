@@ -37,16 +37,10 @@ class AttendanceController extends Controller
     private function verifyFaceForLoggedInUser($descriptor)
     {
         $user = auth()->user();
-        if (!$user) {
-            Log::warning('Tidak ada user yang login');
-            return null;
-        }
+        if (!$user) return null;
 
         $faceData = FaceEmbedding::where('user_id', $user->id)->first();
-        if (!$faceData || !$faceData->descriptor) {
-            Log::warning('User tidak memiliki data wajah', ['user' => $user->name]);
-            return null;
-        }
+        if (!$faceData || !$faceData->descriptor) return null;
 
         $distance = $this->euclideanDistance($descriptor, $faceData->descriptor);
         $threshold = 0.45;
@@ -85,8 +79,7 @@ class AttendanceController extends Controller
         $setting = Setting::first();
         $office = Office::first();
         
-        // 1. LOGIKA JADWAL HARI INI
-        $today = strtolower(now()->format('l')); // ex: 'monday'
+        $today = strtolower(now()->format('l'));
         $wfoDays = $setting->wfo_days ?? ['monday', 'wednesday', 'thursday'];
         $wfhDays = $setting->wfh_days ?? ['tuesday', 'friday'];
 
@@ -96,7 +89,6 @@ class AttendanceController extends Controller
 
         $isWfo = in_array($today, $wfoDays);
 
-        // 2. VALIDASI JAM KERJA
         if ($setting && $setting->jam_masuk) {
             $jamMasuk = \Carbon\Carbon::parse($setting->jam_masuk)->format('H:i:s');
             $jamPulang = \Carbon\Carbon::parse($setting->jam_pulang)->format('H:i:s');
@@ -111,7 +103,6 @@ class AttendanceController extends Controller
             }
         }
 
-        // 3. VALIDASI RADIUS (Hanya jika hari ini WFO)
         $distance = 0;
         $radius = 0;
         
@@ -136,7 +127,6 @@ class AttendanceController extends Controller
             }
         }
 
-        // 4. Cek apakah sudah check-in hari ini
         $dateToday = now()->toDateString();
         $existing = Attendance::where('user_id', $user->id)
                               ->whereDate('check_in_time', $dateToday)
@@ -146,7 +136,6 @@ class AttendanceController extends Controller
             return response()->json(['message' => 'Anda sudah check-in hari ini'], 409);
         }
 
-        // 5. Simpan ke Database
         $attendance = Attendance::create([
             'user_id' => $user->id,
             'check_in_time' => now(),
@@ -155,7 +144,6 @@ class AttendanceController extends Controller
             'face_verified' => true,
         ]);
 
-        // 6. Simpan Foto
         if ($request->photo) {
             try {
                 $imageData = base64_decode(preg_replace('#^data:image/\w+;base64,#i', '', $request->photo));
@@ -223,9 +211,55 @@ class AttendanceController extends Controller
             $selisihTelat = abs(round($checkInTime->diffInMinutes($batasTepatWaktu)));
         }
 
+        perbaikan-sistem-absensi
+        $setting = Setting::first();
+        $office = Office::first();
+        
+        // === LOGIKA KOMPENSASI KETERLAMBATAN ===
+        if ($setting && $setting->jam_masuk && $setting->jam_pulang) {
+            $jamMasuk = \Carbon\Carbon::parse($setting->jam_masuk);
+            $toleransi = $setting->toleransi_keterlambatan ?? 0;
+            $batasTepatWaktu = $jamMasuk->copy()->addMinutes($toleransi);
+
+            $checkInTime = \Carbon\Carbon::parse($attendance->check_in_time);
+            $selisihTelat = 0;
+
+            if ($checkInTime->gt($batasTepatWaktu)) {
+                $selisihTelat = abs(round($checkInTime->diffInMinutes($batasTepatWaktu)));
+            }
+
+            $jamPulangStandar = \Carbon\Carbon::parse($setting->jam_pulang);
+            $jamPulangDisesuaikan = $jamPulangStandar->copy()->addMinutes($selisihTelat);
+
+            // Cek apakah sekarang sudah melewati jam pulang yang disesuaikan
+            if (now()->lt($jamPulangDisesuaikan)) {
+                $formatJamPulang = $jamPulangDisesuaikan->format('H:i');
+                return response()->json([
+                    'message' => "Belum bisa check-out. Anda terlambat {$selisihTelat} menit hari ini, sehingga jam pulang Anda disesuaikan menjadi pukul {$formatJamPulang} WITA."
+                ], 403);
+            }
+        }
+
+        $todayName = strtolower(now()->format('l'));
+        $wfoDays = $setting->wfo_days ?? ['monday', 'wednesday', 'thursday'];
+        $isWfo = in_array($todayName, $wfoDays);
+
+        if ($isWfo) {
+            $office_lat = $setting->office_latitude ?? ($office->latitude ?? 0);
+            $office_lng = $setting->office_longitude ?? ($office->longitude ?? 0);
+            $radius = $setting->radius_default ?? ($office->radius ?? 100);
+
+            $distance = $this->haversineDistance(
+                $request->latitude,
+                $request->longitude,
+                $office_lat,
+                $office_lng
+            );
+=======
         // Jam pulang standar + menit keterlambatan
         $jamPulangStandar = \Carbon\Carbon::parse($setting->jam_pulang);
         $jamPulangDisesuaikan = $jamPulangStandar->copy()->addMinutes($selisihTelat);
+        main
 
         // Cek apakah sekarang sudah melewati jam pulang yang disesuaikan
         if (now()->lt($jamPulangDisesuaikan)) {

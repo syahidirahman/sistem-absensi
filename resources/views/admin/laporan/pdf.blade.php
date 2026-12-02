@@ -37,6 +37,13 @@
         /* Status Warna */
         .text-danger { color: #b30000; font-weight: bold; }
         .text-success { color: #006600; font-weight: bold; }
+
+        /* --- TANDA TANGAN --- */
+        .tanda-tangan { width: 100%; margin-top: 30px; page-break-inside: avoid; }
+        .tanda-tangan td { vertical-align: top; }
+        .ttd-space { height: 60px; }
+        .ttd-nama { font-weight: bold; text-decoration: underline; }
+
     </style>
 </head>
 <body>
@@ -52,6 +59,8 @@
                 @if(file_exists($logoPath))
                     <img src="{{ $logoPath }}" style="width: 70px;" alt="Logo Bawaslu">
                 @else
+
+                    <!-- Placeholder jika logo belum ada di folder public/images -->
                     <div style="border: 1px dashed #ccc; padding: 10px; font-size: 8px;">LOGO<br>BAWASLU</div>
                 @endif
             </td>
@@ -71,6 +80,8 @@
     <!-- INFO PERIODE -->
     <table class="info-periode">
         <tr>
+            <!-- Menggunakan Carbon::parse aman untuk string tanggal -->
+
             <td width="15%"><strong>Periode</strong></td>
             <td width="35%">: {{ \Carbon\Carbon::parse($request->tanggal_mulai)->format('d F Y') }} s/d {{ \Carbon\Carbon::parse($request->tanggal_selesai)->format('d F Y') }}</td>
             
@@ -139,6 +150,20 @@
             </tr>
             @endforelse
         </tbody>
+    </table>
+
+    <!-- TANDA TANGAN -->
+    <table class="tanda-tangan">
+        <tr>
+            <td width="60%"></td>
+            <td width="40%" style="text-align: center;">
+                <p>Banjarmasin, {{ now()->translatedFormat('d F Y') }}</p>
+                <p>Administrator Sistem,</p>
+                <div class="ttd-space"></div>
+                <p class="ttd-name">{{ auth()->user()->name ?? 'Super Admin' }}</p>
+                <p>NIP. {{ auth()->user()->nip ?? '-' }}</p>
+            </td>
+        </tr>
     </table>
 
 </body>
