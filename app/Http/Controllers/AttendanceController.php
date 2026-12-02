@@ -63,11 +63,11 @@ class AttendanceController extends Controller
     public function checkIn(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'latitude' => 'required|numeric',
-            'longitude' => 'required|numeric',
-            'descriptor' => 'required|array',
-            'photo' => 'nullable|string',
-        ]);
+    'latitude' => 'required|numeric',
+    'longitude' => 'required|numeric',
+    'descriptor' => 'required|array|size:128', // <-- VALIDASI KETAT: Harus 128 angka
+    'photo' => 'required|string|starts_with:data:image/jpeg;base64', // <-- Wajib berupa gambar valid
+]);
 
         if ($validator->fails()) {
             return response()->json(['errors' => $validator->errors()], 422);
@@ -178,11 +178,11 @@ class AttendanceController extends Controller
     public function checkOut(Request $request)
 {
     $validator = Validator::make($request->all(), [
-        'latitude' => 'required|numeric',
-        'longitude' => 'required|numeric',
-        'descriptor' => 'required|array',
-        'photo' => 'nullable|string',
-    ]);
+    'latitude' => 'required|numeric',
+    'longitude' => 'required|numeric',
+    'descriptor' => 'required|array|size:128', // <-- VALIDASI KETAT: Harus 128 angka
+    'photo' => 'required|string|starts_with:data:image/jpeg;base64', // <-- Wajib berupa gambar valid
+]);
 
     if ($validator->fails()) {
         return response()->json(['errors' => $validator->errors()], 422);
