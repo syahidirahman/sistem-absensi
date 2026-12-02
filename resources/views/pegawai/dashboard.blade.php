@@ -15,274 +15,64 @@
         --bawaslu-page: #f0f2f5;
     }
 
-    /* Background halaman */
-    body {
-        background-color: var(--bawaslu-page);
-        color: #172033;
-        font-family: Arial, Helvetica, sans-serif;
-    }
+    body { background-color: var(--bawaslu-page); color: #172033; font-family: Arial, Helvetica, sans-serif; }
 
     /* Banner selamat datang */
     .bawaslu-banner {
-        background: #8d1117;
-        border: none;
-        border-left: 6px solid var(--bawaslu-orange);
-        border-radius: 10px;
-        color: #fff;
-        position: relative;
-        overflow: hidden;
-        box-shadow: 0 2px 5px rgba(15, 23, 42, .08);
-        min-height: 126px;
-        padding: 24px !important;
+        background: #8d1117; border: none; border-left: 6px solid var(--bawaslu-orange); border-radius: 10px;
+        color: #fff; position: relative; overflow: hidden; box-shadow: 0 2px 5px rgba(15, 23, 42, .08);
+        min-height: 126px; padding: 24px !important;
     }
-
-    .bawaslu-banner::after {
-        content: none;
-    }
-
-    .bawaslu-banner h2 {
-        color: #fff;
-        font-size: 23px;
-        font-weight: 700;
-        margin-bottom: 5px !important;
-    }
-
-    .bawaslu-banner p {
-        color: #c7cbd2 !important;
-        font-size: 12px !important;
-    }
+    .bawaslu-banner::after { content: none; }
+    .bawaslu-banner h2 { color: #fff; font-size: 23px; font-weight: 700; margin-bottom: 5px !important; }
+    .bawaslu-banner p { color: #c7cbd2 !important; font-size: 12px !important; }
 
     /* Badge Bawaslu */
     .badge-bawaslu-gold {
-        display: inline-block;
-        background: #b98212;
-        color: #fff;
-        font-size: 9px;
-        font-weight: 700;
-        letter-spacing: .35px;
-        line-height: 1.2;
-        padding: 4px 11px;
-        border-radius: 20px;
+        display: inline-block; background: #b98212; color: #fff; font-size: 9px; font-weight: 700;
+        letter-spacing: .35px; line-height: 1.2; padding: 4px 11px; border-radius: 20px;
     }
 
     /* Card */
-    .card-bawaslu {
-        background: #fff;
-        border: 0;
-        border-radius: 11px;
-        box-shadow: 0 1px 3px rgba(15, 23, 42, .08);
-        overflow: hidden;
-    }
+    .card-bawaslu { background: #fff; border: 0; border-radius: 11px; box-shadow: 0 1px 3px rgba(15, 23, 42, .08); overflow: hidden; }
+    .card-bawaslu .card-body { padding: 22px !important; }
+    .card-bawaslu-header { background: #fff; border-bottom: 1px solid #e8edf3; padding: 4px 20px !important; min-height: 25px; }
+    .card-bawaslu-header h5 { color: #263449 !important; font-size: 16px; font-weight: 700; }
 
-    .card-bawaslu .card-body {
-        padding: 22px !important;
-    }
-
-    .card-bawaslu-header {
-        background: #fff;
-        border-bottom: 1px solid #e8edf3;
-        padding: 4px 20px !important;
-        min-height: 25px;
-    }
-
-    .card-bawaslu-header h5 {
-        color: #263449 !important;
-        font-size: 16px;
-        font-weight: 700;
-    }
-
-    /* Tombol presensi masuk */
-    .btn-bawaslu-masuk {
-        background: #f4511e;
-        color: #fff;
-        border: 0;
-        border-radius: 8px;
-        font-size: 13px;
-        font-weight: 600;
-        padding: 9px 17px;
-        box-shadow: none;
-        transition: background-color .2s ease, transform .2s ease;
-    }
-
-    .btn-bawaslu-masuk:hover {
-        background: #df4215;
-        color: #fff;
-        transform: translateY(-1px);
-    }
-
-    /* Tombol presensi pulang */
-    .btn-bawaslu-pulang {
-        background: #b98212;
-        color: #fff;
-        border: 0;
-        border-radius: 8px;
-        font-size: 13px;
-        font-weight: 600;
-        padding: 9px 17px;
-        box-shadow: none;
-        transition: background-color .2s ease, transform .2s ease;
-    }
-
-    .btn-bawaslu-pulang:hover {
-        background: #98690d;
-        color: #fff;
-        transform: translateY(-1px);
-    }
+    /* Tombol presensi */
+    .btn-bawaslu-masuk { background: #f4511e; color: #fff; border: 0; border-radius: 8px; font-size: 13px; font-weight: 600; padding: 9px 17px; }
+    .btn-bawaslu-masuk:hover { background: #df4215; color: #fff; }
+    .btn-bawaslu-pulang { background: #b98212; color: #fff; border: 0; border-radius: 8px; font-size: 13px; font-weight: 600; padding: 9px 17px; }
+    .btn-bawaslu-pulang:hover { background: #98690d; color: #fff; }
 
     /* Status kehadiran */
-    .status-bawaslu-box {
-        background: #fff;
-        border-left: 5px solid var(--bawaslu-orange);
-        border-radius: 9px;
-        padding: 18px 15px !important;
-        min-height: 86px;
-    }
-
-    .status-bawaslu-box .rounded-circle {
-        width: 43px;
-        height: 43px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 0 !important;
-        border: 1px solid #ffd1b8;
-        background: #fffaf7 !important;
-        box-shadow: none !important;
-    }
-
-    .status-bawaslu-box .rounded-circle i {
-        font-size: 19px !important;
-    }
-
-    .status-bawaslu-box h5 {
-        color: #172033 !important;
-        font-size: 21px;
-        font-weight: 700;
-    }
-
-    .status-bawaslu-box .text-muted {
-        color: #8293ad !important;
-        font-size: 10px;
-        letter-spacing: .45px;
-    }
+    .status-bawaslu-box { background: #fff; border-left: 5px solid var(--bawaslu-orange); border-radius: 9px; padding: 18px 15px !important; min-height: 86px; }
+    .status-bawaslu-box .rounded-circle { width: 43px; height: 43px; display: flex; align-items: center; justify-content: center; padding: 0 !important; border: 1px solid #ffd1b8; background: #fffaf7 !important; }
+    .status-bawaslu-box .rounded-circle i { font-size: 19px !important; }
+    .status-bawaslu-box h5 { color: #172033 !important; font-size: 21px; font-weight: 700; }
+    .status-bawaslu-box .text-muted { color: #8293ad !important; font-size: 10px; letter-spacing: .45px; }
 
     /* Tabel riwayat presensi */
-    .table-bawaslu {
-        margin-bottom: 0;
-        width: 100%;
-        border-collapse: collapse;
-    }
-
-    .table-bawaslu thead th {
-        background: #1b2636;
-        color: #fff;
-        border: 0;
-        font-size: 9px;
-        font-weight: 700;
-        letter-spacing: .35px;
-        text-transform: uppercase;
-        padding: 10px 12px;
-        white-space: nowrap;
-    }
-
-    .table-bawaslu tbody td {
-        background: #fff;
-        color: #334155;
-        border-top: 1px solid #edf0f4;
-        font-size: 12px;
-        padding: 10px 12px;
-        vertical-align: middle;
-    }
-
-    .table-bawaslu tbody tr {
-        height: 45px;
-    }
-
-    .table-bawaslu tbody tr:hover td {
-        background: #fafbfc;
-    }
+    .table-bawaslu { margin-bottom: 0; width: 100%; border-collapse: collapse; }
+    .table-bawaslu thead th { background: #1b2636; color: #fff; border: 0; font-size: 9px; font-weight: 700; letter-spacing: .35px; text-transform: uppercase; padding: 10px 12px; white-space: nowrap; }
+    .table-bawaslu tbody td { background: #fff; color: #334155; border-top: 1px solid #edf0f4; font-size: 12px; padding: 10px 12px; vertical-align: middle; }
+    .table-bawaslu tbody tr { height: 45px; }
+    .table-bawaslu tbody tr:hover td { background: #fafbfc; }
 
     /* Badge status */
-    .table-bawaslu .badge,
-    .badge-selesai,
-    .badge-belum {
-        display: inline-block;
-        border: 0;
-        border-radius: 20px;
-        font-size: 10px;
-        font-weight: 600;
-        line-height: 1.2;
-        padding: 5px 11px;
-    }
+    .table-bawaslu .badge, .badge-selesai, .badge-belum { display: inline-block; border: 0; border-radius: 20px; font-size: 10px; font-weight: 600; line-height: 1.2; padding: 5px 11px; }
+    .badge-selesai { background: #d9f9e7; color: #168044; }
+    .badge-belum { background: #fff1cc; color: #a86b00; }
+    .table-bawaslu .badge.bg-danger { background: #e93649 !important; color: #fff !important; }
+    .table-bawaslu .badge.bg-success { background: #148342 !important; color: #fff !important; }
+    .table-bawaslu .badge.bg-light { background: #f8fafc !important; color: #475569 !important; border: 1px solid #e5eaf0 !important; }
 
-    .badge-selesai {
-        background: #d9f9e7;
-        color: #168044;
-    }
-
-    .badge-belum {
-        background: #fff1cc;
-        color: #a86b00;
-    }
-
-    .table-bawaslu .badge.bg-danger {
-        background: #e93649 !important;
-        color: #fff !important;
-    }
-
-    .table-bawaslu .badge.bg-success {
-        background: #148342 !important;
-        color: #fff !important;
-    }
-
-    .table-bawaslu .badge.bg-light {
-        background: #f8fafc !important;
-        color: #475569 !important;
-        border: 1px solid #e5eaf0 !important;
-    }
-
-    /* --- TOMBOL FILTER CEPAT (Kustom) --- */
-    .btn-quick-filter {
-        color: var(--bawaslu-navy);
-        border: 1px solid var(--bawaslu-navy);
-        background: transparent;
-        font-size: 13px;
-        font-weight: 600;
-        transition: 0.2s;
-    }
-    .btn-quick-filter:hover, .btn-quick-filter.active {
-        background: var(--bawaslu-navy);
-        color: #fff;
-        border-color: var(--bawaslu-navy);
-    }
-
-    /* Responsive mobile */
-    @media (max-width: 767.98px) {
-        .bawaslu-banner {
-            padding: 20px !important;
-        }
-
-        .bawaslu-banner h2 {
-            font-size: 20px;
-        }
-
-        .status-bawaslu-box {
-            align-items: flex-start !important;
-        }
-
-        .card-bawaslu-header {
-            padding: 10px 14px !important;
-        }
-
-        .table-bawaslu thead th,
-        .table-bawaslu tbody td {
-            padding-left: 9px;
-            padding-right: 9px;
-        }
-    }
+    /* Tombol Filter Cepat */
+    .btn-quick-filter { color: var(--bawaslu-navy); border: 1px solid var(--bawaslu-navy); background: transparent; font-size: 13px; font-weight: 600; transition: 0.2s; }
+    .btn-quick-filter:hover, .btn-quick-filter.active { background: var(--bawaslu-navy); color: #fff; border-color: var(--bawaslu-navy); }
 </style>
 
-<!-- LOGIKA JADWAL HARI INI (WFO / WFH / LIBUR) -->
+<!-- LOGIKA JADWAL HARI INI -->
 @php
     $todayEng = strtolower(now()->format('l'));
     $wfoDays = $setting->wfo_days ?? ['monday', 'wednesday', 'thursday'];
@@ -381,13 +171,12 @@
                 </h5>
                 
                 <div class="d-flex align-items-center gap-2 flex-wrap">
-                    
-                    <!-- TOMBOL CEPAT (Warna sudah disesuaikan dengan tema) -->
+                    <!-- TOMBOL CEPAT -->
                     <div class="btn-group" role="group">
                         <a href="{{ route('pegawai.dashboard', ['start_date' => now()->subDays(7)->format('Y-m-d'), 'end_date' => now()->format('Y-m-d')]) }}" 
-                           class="btn btn-sm btn-quick-filter">7 Hari terakhir</a>
+                           class="btn btn-sm btn-quick-filter">7 Hari</a>
                         <a href="{{ route('pegawai.dashboard', ['start_date' => now()->subDays(30)->format('Y-m-d'), 'end_date' => now()->format('Y-m-d')]) }}" 
-                           class="btn btn-sm btn-quick-filter">30 Hari terakhir</a>
+                           class="btn btn-sm btn-quick-filter">30 Hari</a>
                     </div>
 
                     <!-- FORM FILTER MANUAL -->
@@ -424,7 +213,7 @@
                                 <th class="text-center">Keterangan</th>
                             </tr>
                         </thead>
-                        <tbody>
+                                                <tbody>
                             @forelse($histories as $h)
                             <tr>
                                 <td class="ps-4 fw-semibold">
@@ -432,7 +221,20 @@
                                     {{ \Carbon\Carbon::parse($h['date'])->format('d-m-Y') }}
                                 </td>
                                 
-                                @if($h['is_alpha'])
+                                @if(isset($h['is_today']) && $h['is_today'])
+                                    <!-- TAMPILAN HARI INI TAPI BELUM ABSEN -->
+                                    <td><span class="text-muted">-</span></td>
+                                    <td><span class="text-muted">-</span></td>
+                                    <td class="text-center">
+                                        <span class="badge bg-secondary" style="border-radius:20px; padding:6px 14px;">
+                                            Belum Absen
+                                        </span>
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="text-muted">-</span>
+                                    </td>
+                                @elseif($h['is_alpha'])
+                                    <!-- TAMPILAN HARI SEBELUMNYA YANG ALPA -->
                                     <td><span class="text-muted">-</span></td>
                                     <td><span class="text-muted">-</span></td>
                                     <td class="text-center">
@@ -446,6 +248,7 @@
                                         </span>
                                     </td>
                                 @else
+                                    <!-- TAMPILAN JIKA ADA DATA ABSEN -->
                                     @php $a = $h['attendance']; @endphp
                                     <td>
                                         <span class="badge bg-light text-dark border">
@@ -475,7 +278,8 @@
                                         @endif
                                     </td>
                                     <td class="text-center">
-                                        @if($setting && $setting->jam_masuk)
+                                        {{-- LOGIKA PERHITUNGAN TERLAMBAT (JAM & MENIT) --}}
+                                        @if($a->check_in_time && $setting && $setting->jam_masuk)
                                             @php
                                                 $jamMasuk = \Carbon\Carbon::parse($setting->jam_masuk);
                                                 $toleransi = $setting->toleransi_keterlambatan ?? 0;
@@ -483,7 +287,16 @@
                                                 
                                                 if ($a->check_in_time->gt($batasTepatWaktu)) {
                                                     $selisih = abs(round($a->check_in_time->diffInMinutes($batasTepatWaktu)));
-                                                    echo '<span class="badge bg-danger" style="border-radius:20px; padding:6px 14px;">Terlambat ' . $selisih . ' Menit</span>';
+                                                    
+                                                    if ($selisih >= 60) {
+                                                        $jam = floor($selisih / 60);
+                                                        $menit = $selisih % 60;
+                                                        $formatTelat = $jam . ' Jam ' . ($menit > 0 ? $menit . ' Menit' : '');
+                                                    } else {
+                                                        $formatTelat = $selisih . ' Menit';
+                                                    }
+                                                    
+                                                    echo '<span class="badge bg-danger" style="border-radius:20px; padding:6px 14px;">Terlambat ' . $formatTelat . '</span>';
                                                 } else {
                                                     echo '<span class="badge bg-success" style="border-radius:20px; padding:6px 14px;">Tepat Waktu</span>';
                                                 }
