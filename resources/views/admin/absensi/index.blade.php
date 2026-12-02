@@ -215,22 +215,33 @@
                             @endif
                         </td>
                         <td>
-                            @if($a->check_in_time && $setting && $setting->jam_masuk)
-                                @php
-                                    $jamMasuk = \Carbon\Carbon::parse($setting->jam_masuk);
-                                    $toleransi = $setting->toleransi_keterlambatan ?? 0;
-                                    $batasTepatWaktu = $jamMasuk->copy()->addMinutes($toleransi);
-                                    
-                                    if ($a->check_in_time->gt($batasTepatWaktu)) {
-                                        $selisih = abs(round($a->check_in_time->diffInMinutes($batasTepatWaktu)));
-                                        echo '<span class="badge badge-soft-danger">Terlambat ' . $selisih . ' Menit</span>';
-                                    } else {
-                                        echo '<span class="badge badge-soft-success">Tepat Waktu</span>';
-                                    }
-                                @endphp
-                            @else
-                                <span class="text-muted">-</span>
-                            @endif
+                           @if($a->check_in_time && $setting && $setting->jam_masuk)
+    @php
+        $jamMasuk = \Carbon\Carbon::parse($setting->jam_masuk);
+        $toleransi = $setting->toleransi_keterlambatan ?? 0;
+        $batasTepatWaktu = $jamMasuk->copy()->addMinutes($toleransi);
+        
+        if ($a->check_in_time->gt($batasTepatWaktu)) {
+            $selisih = abs(round($a->check_in_time->diffInMinutes($batasTepatWaktu)));
+            
+            // Format Jam & Menit
+            $formatTelat = '';
+            if ($selisih >= 60) {
+                $jam = floor($selisih / 60);
+                $menit = $selisih % 60;
+                $formatTelat = $jam . ' Jam ' . ($menit > 0 ? $menit . ' Menit' : '');
+            } else {
+                $formatTelat = $selisih . ' Menit';
+            }
+            
+            echo '<span class="badge badge-soft-danger">Terlambat ' . $formatTelat . '</span>';
+        } else {
+            echo '<span class="badge badge-soft-success">Tepat Waktu</span>';
+        }
+    @endphp
+@else
+    -
+@endif
                         </td>
                     </tr>
                     @empty

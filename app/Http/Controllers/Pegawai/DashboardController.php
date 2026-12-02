@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Pegawai;
 
 use App\Http\Controllers\Controller;
 use App\Models\Attendance;
+use App\Models\Setting;
 use Illuminate\Http\Request;
 use Carbon\Carbon;
 
@@ -27,6 +28,8 @@ class DashboardController extends Controller
             }
         }
 
+        $setting = Setting::first();
+        
         // === LOGIKA FILTER TANGGAL ===
         $startDateReq = $request->input('start_date');
         $endDateReq = $request->input('end_date');
@@ -35,9 +38,9 @@ class DashboardController extends Controller
             $start = Carbon::parse($startDateReq)->startOfDay();
             $end = Carbon::parse($endDateReq)->endOfDay();
         } else {
-            // Default: 7 hari terakhir (kemarin sampai 7 hari ke belakang)
-            $start = now()->subDays(7)->startOfDay();
-            $end = now()->subDay()->endOfDay();
+            // Default: 7 hari terakhir (termasuk hari ini)
+            $start = now()->subDays(6)->startOfDay();
+            $end = now()->endOfDay();
         }
 
         // Ambil data absensi berdasarkan rentang tanggal
@@ -51,21 +54,38 @@ class DashboardController extends Controller
         $histories = [];
         $currentDate = $start->copy();
         
+        $userCreatedDate = $user->created_at ? $user->created_at->startOfDay() : now()->subYears(10);
+
         // Looping dari tanggal mulai sampai tanggal selesai
         while ($currentDate <= $end) {
             $dateString = $currentDate->toDateString();
             $dayEng = strtolower($currentDate->format('l'));
             
-            // Lewati hari Sabtu & Minggu
-            if (!in_array($dayEng, ['saturday', 'sunday'])) {
-                if (isset($attendances[$dateString])) {
+            // 1. LEWATI WEEKEND DAN SEBELUM AKUN DIBUAT
+            if (in_array($dayEng, ['saturday', 'sunday']) || $currentDate->lt($userCreatedDate)) {
+                $currentDate->addDay();
+                continue; 
+            }
+
+            if (isset($attendances[$dateString])) {
+                // Jika ada data absen
+                $histories[] = [
+                    'is_alpha' => false,
+                    'date' => $dateString,
+                    'attendance' => $attendances[$dateString]
+                ];
+            } else {
+                // Jika TIDAK ada data absen
+                // Khusus hari ini, kita beri penanda khusus (belum absen) agar tidak langsung Alpa
+                if ($currentDate->isToday()) {
                     $histories[] = [
+                        'is_today' => true,
                         'is_alpha' => false,
                         'date' => $dateString,
-                        'attendance' => $attendances[$dateString]
                     ];
                 } else {
                     $histories[] = [
+                        'is_today' => false,
                         'is_alpha' => true,
                         'date' => $dateString,
                     ];
@@ -76,8 +96,6 @@ class DashboardController extends Controller
 
         // Urutkan dari tanggal terbaru ke terlama
         $histories = array_reverse($histories);
-
-        $setting = \App\Models\Setting::first();
 
         return view('pegawai.dashboard', compact('status', 'histories', 'setting', 'startDateReq', 'endDateReq'));
     }

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Attendance;
 use App\Models\User;
+use App\Models\Setting;
 use Illuminate\Http\Request;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Maatwebsite\Excel\Facades\Excel;
@@ -34,9 +35,14 @@ class LaporanController extends Controller
             $query->where('user_id', $request->pegawai_id);
         }
 
-        $attendances = $query->orderBy('check_in_time', 'desc')->get();
+        $attendances = $query->orderBy('check_in_time', 'asc')->get();
+        $setting = Setting::first(); // Ambil setting untuk jam masuk
 
-        $pdf = Pdf::loadView('admin.laporan.pdf', compact('attendances', 'request'));
+        $pdf = Pdf::loadView('admin.laporan.pdf', compact('attendances', 'request', 'setting'));
+        
+        // Set ukuran kertas ke A4 (Portrait)
+        $pdf->setPaper('A4', 'portrait');
+        
         return $pdf->download('laporan_absensi_' . now()->format('Ymd_His') . '.pdf');
     }
 
