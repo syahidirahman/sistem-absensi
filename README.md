@@ -1,58 +1,199 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# 👨‍💻 Sistem Absensi Wajah & GPS
 
 <p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
+  <strong>Aplikasi Sistem Informasi Absensi Berbasis Web</strong><br>
+  Menggunakan teknologi pengenalan wajah dan lokasi GPS untuk membantu proses pencatatan kehadiran pegawai.
 </p>
 
-## About Laravel
+<p align="center">
+  <img src="https://img.shields.io/badge/Laravel-13-FF2D20?style=for-the-badge&logo=laravel&logoColor=white" alt="Laravel">
+  <img src="https://img.shields.io/badge/PHP-8.3+-777BB4?style=for-the-badge&logo=php&logoColor=white" alt="PHP">
+  <img src="https://img.shields.io/badge/MySQL-Database-4479A1?style=for-the-badge&logo=mysql&logoColor=white" alt="MySQL">
+  <img src="https://img.shields.io/badge/JavaScript-ES6+-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black" alt="JavaScript">
+</p>
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+---
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## 📌 Tentang Proyek
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+**Sistem Absensi Wajah & GPS** merupakan aplikasi berbasis web yang dikembangkan menggunakan framework Laravel. Aplikasi ini dirancang untuk membantu pengelolaan kehadiran pegawai dengan memanfaatkan teknologi pengenalan wajah (*Face Recognition*) dan pelacakan lokasi menggunakan GPS.
 
-## Learning Laravel
+Sistem menyediakan halaman khusus untuk administrator dan pegawai sehingga proses pengelolaan data serta pencatatan kehadiran dapat dilakukan melalui satu aplikasi.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## ✨ Fitur Utama
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+### 🔐 Autentikasi & Pengguna
+- Sistem login untuk administrator dan pegawai.
+- Pengelolaan data pegawai.
+- Pengaturan profil pengguna.
+- Pembagian akses berdasarkan peran pengguna.
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+### 👤 Pengenalan Wajah
+- Pendaftaran data wajah pegawai.
+- Pengenalan wajah menggunakan Face API.
+- Pencocokan wajah saat proses absensi.
+- Verifikasi gerakan kepala sebagai bagian dari proses pemeriksaan kehadiran.
 
-## Agentic Development
+### 📍 Sistem Absensi
+- Check-in dan check-out pegawai.
+- Pengambilan lokasi menggunakan GPS.
+- Dokumentasi foto saat proses absensi.
+- Pengaturan jadwal WFO dan WFH.
+- Pencatatan waktu kehadiran dan keterlambatan.
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+### 📊 Dashboard Administrator
+- Pengelolaan data pegawai.
+- Pengelolaan dan pemantauan data absensi.
+- Pengelolaan profil administrator.
+- Tampilan antarmuka yang responsif.
+
+## 🛠️ Teknologi yang Digunakan
+
+| Teknologi | Kegunaan |
+|---|---|
+| Laravel | Backend dan framework aplikasi |
+| PHP | Bahasa pemrograman backend |
+| MySQL | Database |
+| HTML5 | Struktur halaman |
+| CSS3 | Tampilan antarmuka |
+| JavaScript | Interaksi dan proses frontend |
+| Bootstrap | Komponen antarmuka |
+| Face API.js | Pengenalan wajah |
+| Browser Geolocation API | Pengambilan lokasi GPS |
+
+## 📷 Gambaran Sistem
+
+Aplikasi memiliki dua bagian utama:
+
+- **Administrator:** Mengelola data pegawai dan memantau aktivitas absensi.
+- **Pegawai:** Melakukan pendaftaran wajah, check-in, dan check-out melalui halaman absensi.
+
+## ⚙️ Instalasi dan Konfigurasi
+
+Ikuti langkah berikut untuk menjalankan proyek di lingkungan lokal.
+
+### 1. Clone Repository
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+git clone https://github.com/syahidirahman/sistem-absensi.git
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+### 2. Masuk ke Direktori Proyek
 
-## Contributing
+```bash
+cd sistem-absensi
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+### 3. Install Dependency
 
-## Code of Conduct
+```bash
+composer install
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```bash
+npm install
+```
 
-## Security Vulnerabilities
+### 4. Konfigurasi Environment
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Salin file konfigurasi:
 
-## License
+```bash
+cp .env.example .env
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Buat application key:
+
+```bash
+php artisan key:generate
+```
+
+### 5. Konfigurasi Database
+
+Buat database baru di MySQL, kemudian sesuaikan konfigurasi berikut pada file `.env`:
+
+```env
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=sistem_absensi
+DB_USERNAME=root
+DB_PASSWORD=
+```
+
+Sesuaikan nama database, username, dan password dengan konfigurasi lokal.
+
+### 6. Jalankan Migration
+
+```bash
+php artisan migrate
+```
+
+### 7. Buat Storage Link
+
+```bash
+php artisan storage:link
+```
+
+### 8. Build Frontend
+
+```bash
+npm run build
+```
+
+### 9. Jalankan Aplikasi
+
+```bash
+php artisan serve
+```
+
+Buka aplikasi melalui browser:
+
+```text
+http://127.0.0.1:8000
+```
+
+> **Catatan:** Pastikan kamera dan lokasi browser mendapatkan izin akses agar fitur pengenalan wajah dan GPS dapat digunakan. Konfigurasi tambahan seperti model Face API dan data pengguna perlu disesuaikan dengan isi proyek.
+
+## 📁 Struktur Direktori
+
+```text
+sistem-absensi/
+├── app/
+│   └── Http/
+│       └── Controllers/
+├── database/
+│   └── migrations/
+├── public/
+│   ├── images/
+│   └── models/
+├── resources/
+│   └── views/
+│       ├── admin/
+│       ├── pegawai/
+│       ├── layouts/
+│       └── components/
+├── routes/
+│   └── web.php
+├── storage/
+├── .env.example
+└── README.md
+```
+
+## 🔒 Keamanan
+
+- Jangan mengunggah file `.env` ke repository publik.
+- Jangan membagikan kredensial database.
+- Pastikan izin kamera dan lokasi diberikan melalui browser.
+- Gunakan konfigurasi yang sesuai sebelum aplikasi diterapkan di lingkungan produksi.
+
+## 🚀 Pengembangan
+
+Proyek ini dikembangkan sebagai implementasi sistem informasi absensi berbasis web dengan integrasi teknologi pengenalan wajah dan GPS.
+
+---
+
+<p align="center">
+  <strong>Developed with ❤️ using Laravel</strong><br>
+  <sub>© 2026 Sistem Absensi Wajah & GPS</sub>
+</p>
