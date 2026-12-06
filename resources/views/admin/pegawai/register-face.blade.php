@@ -120,13 +120,16 @@
 
                     <hr>
                     
-                    <form action="{{ route('admin.pegawai.face.destroy', $pegawai->id) }}" method="POST" class="mt-4">
-                        @csrf @method('DELETE')
-                        <p class="text-muted small mb-3">Ingin mengganti wajah? Hapus data lama lalu registrasi ulang.</p>
-                        <button type="submit" class="btn btn-outline-danger fw-bold px-4" onclick="return confirm('Hapus data wajah ini? Pegawai harus melakukan registrasi ulang.')">
-                            <i class="bi bi-trash me-1"></i> Hapus Data Wajah
-                        </button>
-                    </form>
+                    <form action="{{ route('admin.pegawai.face.destroy', $pegawai->id) }}"
+      method="POST"
+      class="mt-4"
+      data-confirm="Hapus data wajah ini? Pegawai harus melakukan registrasi ulang.">
+    @csrf @method('DELETE')
+    <p class="text-muted small mb-3">Ingin mengganti wajah? Hapus data lama lalu registrasi ulang.</p>
+    <button type="submit" class="btn btn-outline-danger fw-bold px-4">
+        <i class="bi bi-trash me-1"></i> Hapus Data Wajah
+    </button>
+</form>
 
                 @else
                     <!-- TAMPILAN JIKA BELUM ADA WAJAH -->
@@ -301,7 +304,7 @@
     // 4. Proses Ambil Foto & Simpan
     captureBtn.addEventListener('click', async () => {
         if (video.readyState !== 4) {
-            alert('Kamera belum siap');
+            window.showToast('Kamera belum siap. Tunggu sampai kamera aktif.', 'warning');
             return;
         }
 
@@ -316,7 +319,7 @@
                 .withFaceDescriptor();
 
             if (!detection) {
-                alert('❌ Gagal mengambil data. Pastikan wajah terlihat jelas.');
+                window.showToast('Gagal mengambil data. Pastikan wajah terlihat jelas.', 'error');
                 captureBtn.innerHTML = '<i class="bi bi-camera-fill me-2"></i> Ambil Foto & Daftarkan';
                 captureBtn.disabled = false;
                 return;
@@ -351,15 +354,26 @@
             const data = await response.json();
 
             if (response.ok) {
-                alert('✅ ' + data.message);
-                location.reload();
-            } else {
-                alert('❌ Error: ' + (data.error || 'Gagal menyimpan data'));
+    try {
+        sessionStorage.setItem(
+            'appToastAfterRedirect',
+            JSON.stringify({
+                message: data.message || 'Registrasi wajah berhasil!',
+                type: 'success'
+            })
+        );
+    } catch (storageError) {
+        console.error('Gagal menyimpan notifikasi:', storageError);
+    }
+
+    location.reload();
+} else {
+                window.showToast(data.error || 'Gagal menyimpan data.', 'error');
                 captureBtn.innerHTML = '<i class="bi bi-camera-fill me-2"></i> Ambil Foto & Daftarkan';
                 captureBtn.disabled = false;
             }
         } catch (err) {
-            alert('Error: ' + err.message);
+            window.showToast('Terjadi kesalahan: ' + err.message, 'error');
             captureBtn.innerHTML = '<i class="bi bi-camera-fill me-2"></i> Ambil Foto & Daftarkan';
             captureBtn.disabled = false;
         }

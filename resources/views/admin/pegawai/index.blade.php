@@ -194,7 +194,7 @@
 
                                         <!-- Hapus -->
                                         @if(auth()->id() !== $p->id)
-                                            <form action="{{ route('admin.pegawai.destroy', $p->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Apakah Anda yakin ingin menghapus akun ini?');">
+                                            <form action="{{ route('admin.pegawai.destroy', $p->id) }}" method="POST" class="d-inline" data-confirm="Apakah Anda yakin ingin menghapus akun ini?">
                                                 @csrf @method('DELETE')
                                                 <button type="submit" class="btn btn-action btn-delete" title="Hapus Data">
                                                     <i class="bi bi-trash3"></i>

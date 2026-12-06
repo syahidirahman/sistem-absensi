@@ -88,7 +88,7 @@
         <div class="col-md-8 col-lg-6">
             <div class="card border-0 shadow-sm" style="border-radius: 20px;">
                 <div class="card-body text-center p-4">
-                    
+
                     <h5 class="fw-bold mb-4">Halo, <span class="text-primary">{{ auth()->user()->name }}</span></h5>
 
                     @if(now()->isWeekend())
@@ -101,7 +101,7 @@
                         </div>
                     @else
                         <!-- TAMPILAN KAMERA DAN TOMBOL ABSEN -->
-                        
+
                         <!-- Kamera -->
                         <div class="video-container mb-4">
                             <video id="video" autoplay muted></video>
@@ -126,7 +126,7 @@
 
                         <!-- Lokasi -->
                         <div class="text-muted small bg-light py-2 rounded">
-                            <i class="bi bi-geo-alt-fill text-danger me-1"></i> 
+                            <i class="bi bi-geo-alt-fill text-danger me-1"></i>
                             Lokasi: <span id="location">(menunggu)</span>
                         </div>
 
@@ -802,36 +802,62 @@ async function sendAttendance(action) {
             );
         }
 
-        if (response.ok) {
 
-            alert(data.message);
+if (response.ok) {
 
-            if (action === 'in') {
+    if (action === 'in') {
 
-                isCheckedIn = true;
-                isVerified = false;
+        window.showToast(
+            data.message || 'Check-In berhasil!',
+            'success'
+        );
 
-                resetHeadCalibration();
+        isCheckedIn = true;
+        isVerified = false;
 
-                updateStatus(
-                    'Check-In berhasil. Lakukan verifikasi gerakan kepala untuk Check-Out.',
-                    'success'
-                );
+        resetHeadCalibration();
 
-                checkInBtn.disabled = true;
-                checkOutBtn.disabled = true;
+        updateStatus(
+            'Check-In berhasil. Lakukan verifikasi gerakan kepala untuk Check-Out.',
+            'success'
+        );
 
-                isProcessing = false;
+        checkInBtn.disabled = true;
+        checkOutBtn.disabled = true;
 
-            } else {
+        isProcessing = false;
 
-                isCheckedOut = true;
+    } else {
 
-                alert('Check-Out berhasil!');
+        isCheckedOut = true;
 
-                window.location.href =
-                    '{{ route("pegawai.dashboard") }}';
-            }
+        // Simpan notifikasi sebelum pindah ke dashboard.
+        try {
+            sessionStorage.setItem(
+                'appToastAfterRedirect',
+                JSON.stringify({
+                    message: data.message || 'Check-Out berhasil!',
+                    type: 'success'
+                })
+            );
+        } catch (storageError) {
+            console.error(
+                'Gagal menyimpan notifikasi:',
+                storageError
+            );
+        }
+
+        window.location.href =
+            '{{ route("pegawai.dashboard") }}';
+    }
+
+} else {
+
+    throw new Error(
+        data.message || 'Gagal memproses absensi.'
+    );
+}
+
 
         } else {
 
@@ -844,7 +870,7 @@ async function sendAttendance(action) {
 
         console.error('Absensi gagal:', error);
 
-        alert(error.message);
+        window.showToast(error.message, 'error');
 
         isProcessing = false;
 

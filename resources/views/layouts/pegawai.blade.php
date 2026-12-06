@@ -258,22 +258,6 @@
 
     <!-- Konten Utama -->
     <div class="container my-4">
-        @if(session('success'))
-            <div class="alert alert-success custom-alert alert-dismissible fade show d-flex align-items-center" role="alert">
-                <i class="bi bi-check-circle-fill me-2 fs-5"></i>
-                <div>{{ session('success') }}</div>
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-            </div>
-        @endif
-
-        @if(session('error'))
-            <div class="alert alert-danger custom-alert alert-dismissible fade show d-flex align-items-center" role="alert">
-                <i class="bi bi-exclamation-triangle-fill me-2 fs-5"></i>
-                <div>{{ session('error') }}</div>
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-            </div>
-        @endif
-
         @yield('content')
     </div>
 
@@ -283,6 +267,8 @@
             <p class="mb-0">&copy; {{ date('Y') }} <strong>Badan Pengawas Pemilihan Umum</strong>. Sistem Absensi Berbasis Wajah &amp; GPS.</p>
         </div>
     </footer>
+
+    @include('components.app-notifications')
 
     <!-- Bootstrap 5 JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>

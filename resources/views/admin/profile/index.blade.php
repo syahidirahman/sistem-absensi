@@ -126,11 +126,6 @@
             </div>
             
             <div class="card-body p-4">
-                @if(session('success'))
-                    <div class="alert alert-success border-0 border-start border-4 border-success mb-4">
-                        <i class="bi bi-check-circle-fill me-2"></i> {{ session('success') }}
-                    </div>
-                @endif
 
                 <form action="{{ route('admin.profile.update') }}" method="POST" enctype="multipart/form-data">
                     @csrf
@@ -225,11 +220,14 @@
 </div>
 
 <script>
-    // Script untuk menampilkan nama file saat dipilih
-    document.getElementById('foto_profil').addEventListener('change', function(e) {
-        var fileName = e.target.files[0].name;
-        alert('File dipilih: ' + fileName);
-    });
+    // Script untuk menampilkan notifikasi saat foto dipilih
+document.getElementById('foto_profil').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+
+    if (!file) return;
+
+    window.showToast('Foto profil dipilih: ' + file.name, 'info');
+});
 
     // Script untuk Toggle Password (Ikon Mata)
     function togglePassword(inputId, iconId) {
