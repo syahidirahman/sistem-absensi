@@ -81,6 +81,12 @@
         background-color: #e2e6ea;
         color: #333;
     }
+
+    #overlay {
+        pointer-events: none;
+        filter: drop-shadow(0 0 5px rgba(52, 211, 153, 0.18));
+    }
+
 </style>
 
 <div class="row justify-content-center">
@@ -166,6 +172,72 @@
     let photoData = null;
     let isDetecting = false;
 
+
+    // Visualisasi kotak deteksi wajah bergaya modern
+    function drawFaceFrame(ctx, result, canvasElement) {
+        if (!result || !result.detection || !result.detection.box) return;
+
+        const box = result.detection.box;
+        const score = result.detection.score || 0;
+        const x = box.x;
+        const y = box.y;
+        const w = box.width;
+        const h = box.height;
+        const corner = Math.max(14, Math.min(24, w * 0.18));
+
+        ctx.save();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = '#34D399';
+        ctx.shadowColor = 'rgba(52, 211, 153, 0.75)';
+        ctx.shadowBlur = 12;
+        ctx.lineCap = 'round';
+
+        // Empat sudut, bukan kotak biru penuh
+        ctx.beginPath();
+        ctx.moveTo(x, y + corner); ctx.lineTo(x, y); ctx.lineTo(x + corner, y);
+        ctx.moveTo(x + w - corner, y); ctx.lineTo(x + w, y); ctx.lineTo(x + w, y + corner);
+        ctx.moveTo(x + w, y + h - corner); ctx.lineTo(x + w, y + h); ctx.lineTo(x + w - corner, y + h);
+        ctx.moveTo(x + corner, y + h); ctx.lineTo(x, y + h); ctx.lineTo(x, y + h - corner);
+        ctx.stroke();
+
+        // Garis pemindaian halus
+        const scanProgress = (Date.now() % 1800) / 1800;
+        const scanY = y + 8 + ((h - 16) * scanProgress);
+        ctx.shadowBlur = 7;
+        ctx.globalAlpha = 0.75;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(x + 5, scanY);
+        ctx.lineTo(x + w - 5, scanY);
+        ctx.stroke();
+
+        // Label status dan confidence
+        ctx.globalAlpha = 1;
+        ctx.shadowBlur = 0;
+        const labelText = `FACE DETECTED  ${Math.round(score * 100)}%`;
+        ctx.font = '600 11px Arial, sans-serif';
+        const labelWidth = Math.max(116, ctx.measureText(labelText).width + 20);
+        const labelHeight = 27;
+        const labelX = Math.max(4, Math.min(x, canvasElement.width - labelWidth - 4));
+        const labelY = Math.max(4, y - labelHeight - 8);
+
+        ctx.fillStyle = 'rgba(6, 95, 70, 0.96)';
+        ctx.beginPath();
+        ctx.roundRect(labelX, labelY, labelWidth, labelHeight, 7);
+        ctx.fill();
+
+        // Overlay pada video menggunakan efek mirror; balik teks agar tetap terbaca.
+        ctx.save();
+        ctx.translate((2 * labelX) + labelWidth, 0);
+        ctx.scale(-1, 1);
+        ctx.fillStyle = '#ECFDF5';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(labelText, labelX + 10, labelY + (labelHeight / 2));
+        ctx.restore();
+
+        ctx.restore();
+    }
+
     // 1. Mulai Kamera
     async function startCamera() {
         try {
@@ -217,7 +289,7 @@
 
                 // Gambar kotak deteksi
                 const resizedDetections = faceapi.resizeResults(detection, displaySize);
-                faceapi.draw.drawDetections(overlay, resizedDetections);
+                drawFaceFrame(overlay.getContext('2d'), resizedDetections, overlay);
             } else {
                 // Wajah tidak terdeteksi
                 statusDiv.innerHTML = `⏳ Menunggu wajah terdeteksi... Pastikan pencahayaan cukup.`;

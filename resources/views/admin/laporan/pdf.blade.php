@@ -153,7 +153,7 @@
     </table>
 
     <!-- TANDA TANGAN -->
-    <table class="tanda-tangan">
+    {{-- <table class="tanda-tangan">
         <tr>
             <td width="60%"></td>
             <td width="40%" style="text-align: center;">
@@ -164,7 +164,7 @@
                 <p>NIP. {{ auth()->user()->nip ?? '-' }}</p>
             </td>
         </tr>
-    </table>
+    </table> --}}
 
 </body>
 </html>
