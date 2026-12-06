@@ -2,7 +2,7 @@
 
 <p align="center">
   <strong>Aplikasi Sistem Informasi Absensi Berbasis Web</strong><br>
-  Menggunakan teknologi pengenalan wajah dan lokasi GPS untuk membantu proses pencatatan kehadiran pegawai.
+  Sistem pencatatan kehadiran pegawai menggunakan teknologi pengenalan wajah dan lokasi GPS.
 </p>
 
 <p align="center">
@@ -16,61 +16,81 @@
 
 ## 📌 Tentang Proyek
 
-**Sistem Absensi Wajah & GPS** merupakan aplikasi berbasis web yang dikembangkan menggunakan framework Laravel. Aplikasi ini dirancang untuk membantu pengelolaan kehadiran pegawai dengan memanfaatkan teknologi pengenalan wajah (*Face Recognition*) dan pelacakan lokasi menggunakan GPS.
+**Sistem Absensi Wajah & GPS** merupakan aplikasi berbasis web yang dikembangkan menggunakan framework Laravel untuk membantu proses pengelolaan dan pencatatan kehadiran pegawai.
 
-Sistem menyediakan halaman khusus untuk administrator dan pegawai sehingga proses pengelolaan data serta pencatatan kehadiran dapat dilakukan melalui satu aplikasi.
+Aplikasi ini mengintegrasikan teknologi *Face Recognition* untuk melakukan verifikasi identitas pegawai serta GPS untuk memperoleh informasi lokasi ketika proses absensi berlangsung.
+
+Sistem memiliki dua jenis pengguna, yaitu administrator dan pegawai. Administrator bertanggung jawab mengelola data pegawai serta melakukan pendaftaran wajah, sedangkan pegawai menggunakan wajah yang telah terdaftar untuk melakukan absensi.
 
 ## ✨ Fitur Utama
 
-### 🔐 Autentikasi & Pengguna
-- Sistem login untuk administrator dan pegawai.
-- Pengelolaan data pegawai.
+### 🔐 1. Autentikasi dan Pengguna
+- Login untuk administrator dan pegawai.
+- Pengelolaan akun dan data pegawai.
 - Pengaturan profil pengguna.
-- Pembagian akses berdasarkan peran pengguna.
+- Pembagian hak akses berdasarkan peran pengguna.
 
-### 👤 Pengenalan Wajah
-- Pendaftaran data wajah pegawai.
-- Pengenalan wajah menggunakan Face API.
-- Pencocokan wajah saat proses absensi.
-- Verifikasi gerakan kepala sebagai bagian dari proses pemeriksaan kehadiran.
+### 👤 2. Pendaftaran dan Pengenalan Wajah
+- Pendaftaran wajah pegawai dilakukan oleh administrator melalui halaman admin.
+- Penyimpanan data wajah sebagai referensi verifikasi identitas.
+- Pengenalan wajah menggunakan Face API.js.
+- Pencocokan wajah ketika pegawai melakukan absensi.
+- Pemeriksaan liveness sebagai bagian dari proses verifikasi wajah.
 
-### 📍 Sistem Absensi
+### 📍 3. Sistem Absensi
 - Check-in dan check-out pegawai.
+- Verifikasi wajah sebelum pencatatan absensi.
 - Pengambilan lokasi menggunakan GPS.
-- Dokumentasi foto saat proses absensi.
-- Pengaturan jadwal WFO dan WFH.
-- Pencatatan waktu kehadiran dan keterlambatan.
+- Dokumentasi foto ketika proses absensi.
+- Pengaturan jadwal kerja WFO dan WFH.
+- Pencatatan waktu kehadiran.
+- Pengelolaan informasi keterlambatan.
 
-### 📊 Dashboard Administrator
+### 📊 4. Dashboard Administrator
 - Pengelolaan data pegawai.
-- Pengelolaan dan pemantauan data absensi.
+- Pendaftaran dan pengelolaan data wajah pegawai.
+- Pemantauan dan pengelolaan data absensi.
 - Pengelolaan profil administrator.
-- Tampilan antarmuka yang responsif.
+- Antarmuka dashboard yang responsif.
+
+### 👨‍💼 5. Halaman Pegawai
+- Melihat halaman utama pegawai.
+- Melakukan check-in dan check-out.
+- Melakukan verifikasi wajah yang telah didaftarkan administrator.
+- Mengirimkan informasi lokasi melalui GPS.
+- Melihat informasi kehadiran.
+
+## 🔄 Alur Sistem
+
+Berikut gambaran proses penggunaan aplikasi:
+
+1. Administrator login ke dalam aplikasi.
+2. Administrator menambahkan data pegawai.
+3. Administrator melakukan pendaftaran wajah pegawai melalui halaman admin.
+4. Sistem menyimpan data wajah sebagai referensi pengenalan.
+5. Pegawai login menggunakan akun yang telah disediakan.
+6. Pegawai membuka halaman absensi.
+7. Sistem melakukan verifikasi wajah dan mengambil informasi lokasi GPS.
+8. Jika proses verifikasi berhasil, sistem melanjutkan pencatatan absensi.
+9. Data kehadiran tersimpan dan dapat dipantau oleh administrator.
 
 ## 🛠️ Teknologi yang Digunakan
 
 | Teknologi | Kegunaan |
 |---|---|
-| Laravel | Backend dan framework aplikasi |
+| Laravel 13 | Framework backend aplikasi |
 | PHP | Bahasa pemrograman backend |
-| MySQL | Database |
-| HTML5 | Struktur halaman |
-| CSS3 | Tampilan antarmuka |
+| MySQL | Sistem manajemen basis data |
+| HTML5 | Struktur halaman web |
+| CSS3 | Pengaturan tampilan antarmuka |
 | JavaScript | Interaksi dan proses frontend |
-| Bootstrap | Komponen antarmuka |
-| Face API.js | Pengenalan wajah |
-| Browser Geolocation API | Pengambilan lokasi GPS |
-
-## 📷 Gambaran Sistem
-
-Aplikasi memiliki dua bagian utama:
-
-- **Administrator:** Mengelola data pegawai dan memantau aktivitas absensi.
-- **Pegawai:** Melakukan pendaftaran wajah, check-in, dan check-out melalui halaman absensi.
+| Bootstrap | Framework antarmuka |
+| Face API.js | Pengenalan dan pencocokan wajah |
+| Geolocation API | Pengambilan informasi lokasi perangkat |
 
 ## ⚙️ Instalasi dan Konfigurasi
 
-Ikuti langkah berikut untuk menjalankan proyek di lingkungan lokal.
+Berikut langkah-langkah untuk menjalankan proyek di lingkungan lokal.
 
 ### 1. Clone Repository
 
@@ -86,9 +106,13 @@ cd sistem-absensi
 
 ### 3. Install Dependency
 
+Install dependency PHP:
+
 ```bash
 composer install
 ```
+
+Install dependency frontend:
 
 ```bash
 npm install
@@ -96,13 +120,21 @@ npm install
 
 ### 4. Konfigurasi Environment
 
-Salin file konfigurasi:
+Buat file `.env` berdasarkan file `.env.example`.
+
+Untuk Windows PowerShell:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Untuk Linux atau macOS:
 
 ```bash
 cp .env.example .env
 ```
 
-Buat application key:
+Kemudian buat application key:
 
 ```bash
 php artisan key:generate
@@ -110,7 +142,7 @@ php artisan key:generate
 
 ### 5. Konfigurasi Database
 
-Buat database baru di MySQL, kemudian sesuaikan konfigurasi berikut pada file `.env`:
+Buat database baru melalui MySQL, kemudian sesuaikan konfigurasi pada file `.env`.
 
 ```env
 DB_CONNECTION=mysql
@@ -121,7 +153,7 @@ DB_USERNAME=root
 DB_PASSWORD=
 ```
 
-Sesuaikan nama database, username, dan password dengan konfigurasi lokal.
+Sesuaikan nama database, username, dan password dengan konfigurasi MySQL yang digunakan.
 
 ### 6. Jalankan Migration
 
@@ -153,9 +185,11 @@ Buka aplikasi melalui browser:
 http://127.0.0.1:8000
 ```
 
-> **Catatan:** Pastikan kamera dan lokasi browser mendapatkan izin akses agar fitur pengenalan wajah dan GPS dapat digunakan. Konfigurasi tambahan seperti model Face API dan data pengguna perlu disesuaikan dengan isi proyek.
+> **Catatan:** Pastikan konfigurasi database, penyimpanan, dan model Face API.js sudah sesuai. Browser juga harus mendapatkan izin akses kamera dan lokasi agar fitur pengenalan wajah serta GPS dapat digunakan.
 
 ## 📁 Struktur Direktori
+
+Gambaran struktur utama proyek:
 
 ```text
 sistem-absensi/
@@ -177,19 +211,27 @@ sistem-absensi/
 │   └── web.php
 ├── storage/
 ├── .env.example
+├── composer.json
+├── package.json
 └── README.md
 ```
 
-## 🔒 Keamanan
+## 🔒 Keamanan Aplikasi
+
+Beberapa hal yang perlu diperhatikan ketika menjalankan dan mengembangkan aplikasi:
 
 - Jangan mengunggah file `.env` ke repository publik.
 - Jangan membagikan kredensial database.
-- Pastikan izin kamera dan lokasi diberikan melalui browser.
+- Lindungi data wajah pegawai yang tersimpan di dalam sistem.
+- Gunakan hak akses sesuai peran administrator dan pegawai.
+- Pastikan akses kamera dan lokasi diberikan melalui browser.
 - Gunakan konfigurasi yang sesuai sebelum aplikasi diterapkan di lingkungan produksi.
 
 ## 🚀 Pengembangan
 
 Proyek ini dikembangkan sebagai implementasi sistem informasi absensi berbasis web dengan integrasi teknologi pengenalan wajah dan GPS.
+
+Pengembangan aplikasi berfokus pada kemudahan pengelolaan data pegawai, proses verifikasi identitas, serta pencatatan kehadiran secara digital.
 
 ---
 
