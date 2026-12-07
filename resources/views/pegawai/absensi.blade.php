@@ -803,61 +803,55 @@ async function sendAttendance(action) {
         }
 
 
-if (response.ok) {
 
-    if (action === 'in') {
 
-        window.showToast(
-            data.message || 'Check-In berhasil!',
-            'success'
-        );
+        if (response.ok) {
 
-        isCheckedIn = true;
-        isVerified = false;
+            if (action === 'in') {
 
-        resetHeadCalibration();
+                window.showToast(
+                    data.message || 'Check-In berhasil!',
+                    'success'
+                );
 
-        updateStatus(
-            'Check-In berhasil. Lakukan verifikasi gerakan kepala untuk Check-Out.',
-            'success'
-        );
+                isCheckedIn = true;
+                isVerified = false;
 
-        checkInBtn.disabled = true;
-        checkOutBtn.disabled = true;
+                resetHeadCalibration();
 
-        isProcessing = false;
+                updateStatus(
+                    'Check-In berhasil. Lakukan verifikasi gerakan kepala untuk Check-Out.',
+                    'success'
+                );
 
-    } else {
+                checkInBtn.disabled = true;
+                checkOutBtn.disabled = true;
 
-        isCheckedOut = true;
+                isProcessing = false;
 
-        // Simpan notifikasi sebelum pindah ke dashboard.
-        try {
-            sessionStorage.setItem(
-                'appToastAfterRedirect',
-                JSON.stringify({
-                    message: data.message || 'Check-Out berhasil!',
-                    type: 'success'
-                })
-            );
-        } catch (storageError) {
-            console.error(
-                'Gagal menyimpan notifikasi:',
-                storageError
-            );
-        }
+            } else {
 
-        window.location.href =
-            '{{ route("pegawai.dashboard") }}';
-    }
+                isCheckedOut = true;
 
-} else {
+                // Simpan notifikasi sebelum pindah ke dashboard.
+                try {
+                    sessionStorage.setItem(
+                        'appToastAfterRedirect',
+                        JSON.stringify({
+                            message: data.message || 'Check-Out berhasil!',
+                            type: 'success'
+                        })
+                    );
+                } catch (storageError) {
+                    console.error(
+                        'Gagal menyimpan notifikasi:',
+                        storageError
+                    );
+                }
 
-    throw new Error(
-        data.message || 'Gagal memproses absensi.'
-    );
-}
-
+                window.location.href =
+                    '{{ route("pegawai.dashboard") }}';
+            }
 
         } else {
 
@@ -865,6 +859,7 @@ if (response.ok) {
                 data.message || 'Gagal memproses absensi.'
             );
         }
+
 
     } catch (error) {
 
