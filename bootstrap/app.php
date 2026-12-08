@@ -1,3 +1,4 @@
+
 <?php
 
 use Illuminate\Foundation\Application;
@@ -11,7 +12,11 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
     )
-    ->withMiddleware(function (Middleware $middleware) {    
+    ->withMiddleware(function (Middleware $middleware) {
+        // Mempercayai reverse proxy Railway untuk mendeteksi HTTPS.
+        $middleware->trustProxies(at: '*');
+
+        // Middleware alias untuk role pengguna.
         $middleware->alias([
             'role' => \App\Http\Middleware\CheckRole::class,
         ]);
