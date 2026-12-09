@@ -113,11 +113,11 @@
                             <i class="bi bi-calendar-x me-1"></i> Hari Libur
                         </button>
                     @elseif(($status ?? 'Belum absen') == 'Belum absen')
-                        <a href="{{ route('pegawai.Presensi.index') }}" class="btn btn-bawaslu-masuk">
+                        <a href="{{ route('pegawai.absensi.index') }}" class="btn btn-bawaslu-masuk">
                             <i class="bi bi-camera-fill me-2"></i> Presensi Masuk
                         </a>
                     @elseif(($status ?? '') == 'Sudah Check-In, belum Check-Out')
-                        <a href="{{ route('pegawai.Presensi.index') }}" class="btn btn-bawaslu-pulang">
+                        <a href="{{ route('pegawai.absensi.index') }}" class="btn btn-bawaslu-pulang">
                             <i class="bi bi-box-arrow-right me-2"></i> Presensi Pulang
                         </a>
                     @else
