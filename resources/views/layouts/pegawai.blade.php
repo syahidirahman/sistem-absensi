@@ -53,19 +53,19 @@
         ========================= */
 
         .navbar-bawaslu {
-            background-color: var(--bawaslu-red) !important;
-            border-bottom: 3px solid var(--bawaslu-orange);
-            box-shadow: none;
-            padding: 12px 0;
+    background-color: var(--bawaslu-red) !important;
+    border-bottom: 3px solid var(--bawaslu-orange);
+    box-shadow: none;
+    padding: 12px 0;
 
-            position: sticky;
-            top: 0;
-            left: 0;
-            right: 0;
-            width: 100%;
-            z-index: 1030;
-            margin: 0 !important;
-        }
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    width: 100%;
+    z-index: 1030;
+    margin: 0 !important;
+}
 
         .navbar-bawaslu .navbar-brand {
             font-weight: 700;
@@ -161,11 +161,11 @@
         ========================= */
 
         body > .container.my-4 {
-            flex: 1 0 auto;
-            width: 100%;
-            margin-top: 20px !important;
-            margin-bottom: 20px !important;
-        }
+    flex: 1 0 auto;
+    width: 100%;
+    margin-top: 100px !important;
+    margin-bottom: 20px !important;
+}
 
         /* =========================
            FOOTER
