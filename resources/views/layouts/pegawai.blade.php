@@ -234,7 +234,7 @@
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link {{ request()->routeIs('pegawai.absensi.*') ? 'active' : '' }}" href="{{ route('pegawai.absensi.index') }}">
+                        <a class="nav-link {{ request()->routeIs('pegawai.Presensi.*') ? 'active' : '' }}" href="{{ route('pegawai.Presensi.index') }}">
                             <i class="bi bi-camera-fill me-1"></i> Presensi
                         </a>
                     </li>
@@ -264,7 +264,7 @@
     <!-- Footer -->
     <footer class="footer-bawaslu text-center">
         <div class="container">
-            <p class="mb-0">&copy; {{ date('Y') }} <strong>Badan Pengawas Pemilihan Umum</strong>. Sistem Absensi Berbasis Wajah &amp; GPS.</p>
+            <p class="mb-0">&copy; {{ date('Y') }} <strong>Badan Pengawas Pemilihan Umum</strong>. Sistem Presensi Berbasis Wajah &amp; GPS.</p>
         </div>
     </footer>
 
@@ -273,5 +273,7 @@
     <!-- Bootstrap 5 JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     @stack('scripts')
+
+    @include('components.sensi-brand')
 </body>
 </html>

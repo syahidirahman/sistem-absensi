@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', 'Data Absensi')
+@section('title', 'Data Presensi')
 
 @section('content')
 <style>
@@ -102,14 +102,14 @@
 <div class="card border-0 shadow-sm" style="border-radius: 8px;">
     <div class="card-header bg-white border-bottom py-3">
         <h5 class="mb-0 fw-bold" style="color: #1b2636;">
-            <i class="bi bi-table me-2"></i>Data Absensi Pegawai
+            <i class="bi bi-table me-2"></i>Data Presensi Pegawai
         </h5>
     </div>
     
     <div class="card-body p-4">
         
         <!-- ========== FORM FILTER ========== -->
-        <form method="GET" action="{{ route('admin.absensi.index') }}">
+        <form method="GET" action="{{ route('admin.Presensi.index') }}">
             <div class="filter-box">
                 <div class="row g-2 align-items-end">
                     <div class="col-md-3">
@@ -147,7 +147,7 @@
                         <button type="submit" class="btn btn-maroon w-100">
                             <i class="bi bi-search me-1"></i> Cari
                         </button>
-                        <a href="{{ route('admin.absensi.index') }}" class="btn btn-outline-secondary w-50" title="Reset">
+                        <a href="{{ route('admin.Presensi.index') }}" class="btn btn-outline-secondary w-50" title="Reset">
                             <i class="bi bi-arrow-counterclockwise"></i>
                         </a>
                     </div>
@@ -247,7 +247,7 @@
                     @empty
                     <tr>
                         <td colspan="9" class="text-center py-5 text-muted">
-                            <i class="bi bi-inbox fs-2 d-block mb-2"></i> Tidak ada data absensi pada periode ini.
+                            <i class="bi bi-inbox fs-2 d-block mb-2"></i> Tidak ada data Presensi pada periode ini.
                         </td>
                     </tr>
                     @endforelse

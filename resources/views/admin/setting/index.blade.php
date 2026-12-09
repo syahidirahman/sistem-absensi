@@ -75,7 +75,7 @@
 
                     <!-- ================= TOLERANSI & RADIUS ================= -->
                     <div class="section-title">
-                        <i class="bi bi-sliders me-2"></i> Batasan Absensi
+                        <i class="bi bi-sliders me-2"></i> Batasan Presensi
                     </div>
 
                     <div class="row mb-4">

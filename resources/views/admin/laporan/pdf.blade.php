@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <title>Laporan Absensi</title>
+    <title>Laporan Presensi</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body { font-family: Arial, Helvetica, sans-serif; font-size: 11px; color: #000; line-height: 1.4; }
@@ -75,7 +75,7 @@
     <div class="garis-tipis"></div>
 
     <!-- JUDUL -->
-    <div class="judul-laporan">Laporan Rekapitulasi Absensi Pegawai</div>
+    <div class="judul-laporan">Laporan Rekapitulasi Presensi Pegawai</div>
 
     <!-- INFO PERIODE -->
     <table class="info-periode">
@@ -146,7 +146,7 @@
             </tr>
             @empty
             <tr>
-                <td colspan="7" style="padding: 20px; text-align: center;">Tidak ada data absensi pada periode ini.</td>
+                <td colspan="7" style="padding: 20px; text-align: center;">Tidak ada data Presensi pada periode ini.</td>
             </tr>
             @endforelse
         </tbody>

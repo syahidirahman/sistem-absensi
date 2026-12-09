@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', 'Detail Absensi')
+@section('title', 'Detail Presensi')
 
 @section('content')
 <div class="row justify-content-center">
@@ -8,7 +8,7 @@
         <div class="card border-0 shadow-sm" style="border-radius: 8px;">
             <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
                 <h5 class="mb-0 fw-bold" style="color: #1b2636;">
-                    <i class="bi bi-file-earmark-text me-2"></i>Detail Absensi
+                    <i class="bi bi-file-earmark-text me-2"></i>Detail Presensi
                 </h5>
                 <span class="badge bg-secondary">{{ $attendance->check_in_time ? $attendance->check_in_time->format('d F Y') : '-' }}</span>
             </div>
@@ -116,7 +116,7 @@
                 
                 <!-- Tombol Navigasi Bawah -->
                 <div class="d-flex justify-content-start">
-                    <a href="{{ route('admin.absensi.index') }}" class="btn btn-secondary px-4 fw-semibold">
+                    <a href="{{ route('admin.Presensi.index') }}" class="btn btn-secondary px-4 fw-semibold">
                         <i class="bi bi-arrow-left me-1"></i> Kembali ke Daftar
                     </a>
                 </div>

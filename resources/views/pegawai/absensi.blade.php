@@ -1,6 +1,6 @@
 @extends('layouts.pegawai')
 
-@section('title', 'Absensi Wajah')
+@section('title', 'Presensi Wajah')
 
 @section('content')
 <style>
@@ -130,7 +130,7 @@
                             Lokasi: <span id="location">(menunggu)</span>
                         </div>
 
-                        <!-- JAVASCRIPT ABSENSI -->
+                        <!-- JAVASCRIPT Presensi -->
                         <script src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
 <script>
 
@@ -651,7 +651,7 @@ async function autoVerify() {
             isVerified = true;
 
             updateStatus(
-                'Wajah berhasil diverifikasi. Anda dapat melakukan absensi.',
+                'Wajah berhasil diverifikasi. Anda dapat melakukan Presensi.',
                 'success'
             );
 
@@ -856,14 +856,14 @@ async function sendAttendance(action) {
         } else {
 
             throw new Error(
-                data.message || 'Gagal memproses absensi.'
+                data.message || 'Gagal memproses Presensi.'
             );
         }
 
 
     } catch (error) {
 
-        console.error('Absensi gagal:', error);
+        console.error('Presensi gagal:', error);
 
         window.showToast(error.message, 'error');
 
@@ -918,7 +918,7 @@ async function getCurrentLocation() {
                     'Lokasi tidak tersedia.';
 
                 updateStatus(
-                    'Izinkan akses lokasi untuk melakukan absensi.',
+                    'Izinkan akses lokasi untuk melakukan Presensi.',
                     'error'
                 );
 
@@ -935,7 +935,7 @@ async function getCurrentLocation() {
 }
 
 // ==========================================
-// EVENT TOMBOL ABSENSI
+// EVENT TOMBOL Presensi
 // ==========================================
 
 checkInBtn.addEventListener('click', () => {

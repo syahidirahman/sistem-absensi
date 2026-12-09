@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', 'Laporan Absensi')
+@section('title', 'Laporan Presensi')
 
 @section('content')
 <style>
@@ -36,7 +36,7 @@
         <div class="card border-0 shadow-sm" style="border-radius: 8px;">
             <div class="card-header">
                 <h5 class="mb-0 fw-bold" style="color: #1b2636;">
-                    <i class="bi bi-file-earmark-bar-graph me-2"></i>Export Laporan Absensi
+                    <i class="bi bi-file-earmark-bar-graph me-2"></i>Export Laporan Presensi
                 </h5>
             </div>
             
@@ -44,7 +44,7 @@
                 
                 <div class="info-text">
                     <i class="bi bi-info-circle-fill me-1"></i> 
-                    Silakan pilih rentang tanggal dan pegawai (opsional) untuk mengunduh rekapitulasi data absensi.
+                    Silakan pilih rentang tanggal dan pegawai (opsional) untuk mengunduh rekapitulasi data Presensi.
                 </div>
 
                 <form action="{{ route('admin.laporan.pdf') }}" method="POST" id="formLaporan">

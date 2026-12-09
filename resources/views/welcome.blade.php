@@ -7,7 +7,7 @@
 
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Sistem Absensi Bawaslu</title>
+    <title>Sistem Presensi Bawaslu</title>
 
 
     <!-- Google Font -->
@@ -1144,7 +1144,7 @@
 
 
             <h2>
-                Sistem Absensi Bawaslu
+                Sistem Presensi Bawaslu
             </h2>
 
 
@@ -1152,7 +1152,7 @@
 
             <p class="description">
 
-                Sistem absensi berbasis wajah dan GPS
+                Sistem Presensi berbasis wajah dan GPS
                 untuk mendukung proses kehadiran yang
                 lebih mudah, transparan, dan akurat.
 
@@ -1219,7 +1219,7 @@
                         </strong>
 
                         <span>
-                            Masuk ke Sistem Absensi
+                            Masuk ke Sistem Presensi
                         </span>
 
                     </div>
@@ -1273,7 +1273,7 @@
 
             <p class="copyright">
 
-                © 2026 Sistem Absensi Bawaslu
+                © 2026 Sistem Presensi Bawaslu
 
             </p>
 

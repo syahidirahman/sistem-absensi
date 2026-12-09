@@ -522,5 +522,7 @@
         }
     }
 </script>
+
+@include('components.sensi-brand')
 </body>
 </html>

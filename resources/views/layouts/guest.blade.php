@@ -10,5 +10,6 @@
     <div class="container">
         @yield('content')
     </div>
+    @include('components.sensi-brand')
 </body>
 </html>

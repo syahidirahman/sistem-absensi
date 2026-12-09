@@ -32,5 +32,7 @@
                 {{ $slot }}
             </main>
         </div>
+
+        @include('components.sensi-brand')
     </body>
 </html>
