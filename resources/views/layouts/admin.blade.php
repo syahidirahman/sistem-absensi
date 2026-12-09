@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -10,7 +9,11 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
 
     <style>
-        /* --- RESET & LAYOUT DASAR (FLEXBOX) --- */
+        /* --- RESET & LAYOUT DASAR --- */
+        * {
+            box-sizing: border-box;
+        }
+
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             background-color: #f4f6f9;
@@ -19,31 +22,57 @@
         }
 
         .admin-wrapper {
-    display: flex;
-    min-height: 100vh;
-    height: auto;
-    align-items: stretch;
-}
+            display: block;
+            min-height: 100vh;
+            width: 100%;
+        }
 
         /* --- SIDEBAR KIRI --- */
         .sidebar {
-    width: 260px;
-    background-color: #8d1117;
-    flex-shrink: 0;
-    display: flex;
-    flex-direction: column;
-    position: sticky;
-    top: 0;
-    height: 100vh;
-    min-height: 100vh;
-    overflow-y: auto;
-    overflow-x: hidden;
-}
+            width: 260px;
+            background-color: #8d1117;
+
+            display: flex;
+            flex-direction: column;
+
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+
+            height: 100vh;
+            height: 100dvh;
+
+            z-index: 1050;
+
+            overflow-y: auto;
+            overflow-x: hidden;
+
+            overscroll-behavior-y: contain;
+            -webkit-overflow-scrolling: touch;
+
+            scrollbar-width: thin;
+            scrollbar-color: rgba(255,255,255,0.4) transparent;
+        }
+
+        .sidebar::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .sidebar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .sidebar::-webkit-scrollbar-thumb {
+            background: rgba(255,255,255,0.35);
+            border-radius: 10px;
+        }
 
         .sidebar-brand {
             padding: 24px 20px;
             text-align: center;
             border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            flex-shrink: 0;
         }
 
         .sidebar-brand h4 {
@@ -56,7 +85,7 @@
 
         .sidebar-menu {
             padding: 20px 15px;
-            flex-grow: 1;
+            flex: 1 0 auto;
         }
 
         .sidebar-menu .nav-link {
@@ -87,10 +116,16 @@
             font-weight: 700;
         }
 
-        /* Tombol Logout */
+        /* --- LOGOUT --- */
         .logout-wrapper {
             padding: 20px 15px;
             border-top: 1px solid rgba(255, 255, 255, 0.1);
+            flex-shrink: 0;
+            margin-top: auto;
+        }
+
+        .logout-wrapper form {
+            margin: 0;
         }
 
         .btn-logout {
@@ -119,13 +154,12 @@
 
         /* --- MAIN CONTENT KANAN --- */
         .main-content {
-    flex-grow: 1;
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-    min-height: 100vh;
-    height: auto;
-}
+            margin-left: 260px;
+            min-height: 100vh;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+        }
 
         .navbar-top {
             background-color: #fff;
@@ -164,15 +198,16 @@
             border-radius: 50%;
             object-fit: cover;
             border: 2px solid #e0e0e0;
+            flex-shrink: 0;
         }
 
         .content-body {
-    padding: 30px;
-    flex-grow: 1;
-    min-width: 0;
-    height: auto;
-    overflow: visible;
-}
+            padding: 30px;
+            flex-grow: 1;
+            min-width: 0;
+            height: auto;
+            overflow: visible;
+        }
 
         /* --- GLOBAL STYLING --- */
         .card {
@@ -209,25 +244,33 @@
         @media (max-width: 767.98px) {
 
             .admin-wrapper {
-    display: block;
-    min-height: 100vh;
-    height: auto;
-}
+                display: block;
+                min-height: 100vh;
+            }
 
             .sidebar {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 260px;
-    max-width: 85vw;
-    height: 100vh;
-    min-height: 100vh;
-    z-index: 1050;
-    transform: translateX(-100%);
-    transition: transform 0.25s ease;
-    overflow-y: auto;
-    overflow-x: hidden;
-}
+                position: fixed;
+                top: 0;
+                left: 0;
+                bottom: 0;
+
+                width: 260px;
+                max-width: 85vw;
+
+                height: 100vh;
+                height: 100dvh;
+
+                z-index: 1050;
+
+                transform: translateX(-100%);
+                transition: transform 0.25s ease;
+
+                overflow-y: auto;
+                overflow-x: hidden;
+
+                overscroll-behavior-y: contain;
+                -webkit-overflow-scrolling: touch;
+            }
 
             .sidebar.show {
                 transform: translateX(0);
@@ -246,6 +289,7 @@
 
             .main-content {
                 width: 100%;
+                margin-left: 0;
                 min-width: 0;
             }
 
@@ -282,7 +326,6 @@
             .profile-avatar {
                 width: 32px;
                 height: 32px;
-                flex-shrink: 0;
             }
 
             .content-body {
