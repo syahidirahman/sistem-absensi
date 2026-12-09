@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Masuk Admin - Sistem Absensi</title>
+    <title>Masuk Admin - Sistem Presensi</title>
     
     <!-- Google Fonts: Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -430,7 +430,7 @@
 <div class="login-shell">
     <!-- Panel Kiri (Identitas) -->
     <div class="brand-panel">
-        <h1 class="brand-title">Sistem Absensi<br>Bawaslu Prov Kalsel</h1>
+        <h1 class="brand-title">Sistem Presensi<br>Bawaslu Prov Kalsel</h1>
         <div class="logo-stage">
             <div class="logo-tile">
                 <!-- Pastikan gambar logo ada di public/images/logo-bawaslu.png -->

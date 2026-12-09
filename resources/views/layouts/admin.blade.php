@@ -481,5 +481,7 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 </script>
 
+@include('components.sensi-brand')
+
 </body>
 </html>
