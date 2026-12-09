@@ -19,22 +19,26 @@
         }
 
         .admin-wrapper {
-            display: flex;
-            min-height: 100vh;
-        }
+    display: flex;
+    min-height: 100vh;
+    height: auto;
+    align-items: stretch;
+}
 
         /* --- SIDEBAR KIRI --- */
         .sidebar {
-            width: 260px;
-            background-color: #8d1117;
-            flex-shrink: 0;
-            display: flex;
-            flex-direction: column;
-            position: sticky;
-            top: 0;
-            height: 100vh;
-            overflow-y: auto;
-        }
+    width: 260px;
+    background-color: #8d1117;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    min-height: 100vh;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
 
         .sidebar-brand {
             padding: 24px 20px;
@@ -115,11 +119,13 @@
 
         /* --- MAIN CONTENT KANAN --- */
         .main-content {
-            flex-grow: 1;
-            display: flex;
-            flex-direction: column;
-            min-width: 0;
-        }
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 100vh;
+    height: auto;
+}
 
         .navbar-top {
             background-color: #fff;
@@ -161,10 +167,12 @@
         }
 
         .content-body {
-            padding: 30px;
-            flex-grow: 1;
-            min-width: 0;
-        }
+    padding: 30px;
+    flex-grow: 1;
+    min-width: 0;
+    height: auto;
+    overflow: visible;
+}
 
         /* --- GLOBAL STYLING --- */
         .card {
@@ -201,21 +209,25 @@
         @media (max-width: 767.98px) {
 
             .admin-wrapper {
-                display: block;
-                min-height: 100vh;
-            }
+    display: block;
+    min-height: 100vh;
+    height: auto;
+}
 
             .sidebar {
-                position: fixed;
-                top: 0;
-                left: 0;
-                width: 260px;
-                max-width: 85vw;
-                height: 100vh;
-                z-index: 1050;
-                transform: translateX(-100%);
-                transition: transform 0.25s ease;
-            }
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 260px;
+    max-width: 85vw;
+    height: 100vh;
+    min-height: 100vh;
+    z-index: 1050;
+    transform: translateX(-100%);
+    transition: transform 0.25s ease;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
 
             .sidebar.show {
                 transform: translateX(0);
