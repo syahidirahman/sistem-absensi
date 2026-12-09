@@ -1283,6 +1283,7 @@
     </main>
 
 
+@include('components.sensi-brand')
 </body>
 
 </html>
