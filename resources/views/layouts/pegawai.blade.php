@@ -234,7 +234,7 @@
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link {{ request()->routeIs('pegawai.Presensi.*') ? 'active' : '' }}" href="{{ route('pegawai.Presensi.index') }}">
+                        <a class="nav-link {{ request()->routeIs('pegawai.absensi.*') ? 'active' : '' }}" href="{{ route('pegawai.Presensi.index') }}">
                             <i class="bi bi-camera-fill me-1"></i> Presensi
                         </a>
                     </li>
