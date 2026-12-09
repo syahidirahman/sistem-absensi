@@ -116,7 +116,7 @@
                 
                 <!-- Tombol Navigasi Bawah -->
                 <div class="d-flex justify-content-start">
-                    <a href="{{ route('admin.Presensi.index') }}" class="btn btn-secondary px-4 fw-semibold">
+                    <a href="{{ route('admin.absensi.index') }}" class="btn btn-secondary px-4 fw-semibold">
                         <i class="bi bi-arrow-left me-1"></i> Kembali ke Daftar
                     </a>
                 </div>

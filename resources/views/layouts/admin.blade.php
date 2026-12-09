@@ -336,8 +336,8 @@
                 <i class="bi bi-people-fill"></i> Pegawai
             </a>
 
-            <a class="nav-link {{ request()->routeIs('admin.Presensi.*') ? 'active' : '' }}"
-               href="{{ route('admin.Presensi.index') }}">
+            <a class="nav-link {{ request()->routeIs('admin.absensi.*') ? 'active' : '' }}"
+               href="{{ route('admin.absensi.index') }}">
                 <i class="bi bi-calendar-check-fill"></i> Presensi
             </a>
 

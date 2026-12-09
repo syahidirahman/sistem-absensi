@@ -109,7 +109,7 @@
                 </p>
             </div>
             <div>
-                <a href="{{ route('admin.Presensi.index') }}" class="btn btn-outline-danger fw-bold" style="border-radius: 8px;">
+                <a href="{{ route('admin.absensi.index') }}" class="btn btn-outline-danger fw-bold" style="border-radius: 8px;">
                     <i class="bi bi-eye"></i> Lihat Data Presensi
                 </a>
             </div>

@@ -39,7 +39,7 @@
     .card-bawaslu-header { background: #fff; border-bottom: 1px solid #e8edf3; padding: 4px 20px !important; min-height: 25px; }
     .card-bawaslu-header h5 { color: #263449 !important; font-size: 16px; font-weight: 700; }
 
-    /* Tombol absensi */
+    /* Tombol presensi */
     .btn-bawaslu-masuk { background: #f4511e; color: #fff; border: 0; border-radius: 8px; font-size: 13px; font-weight: 600; padding: 9px 17px; }
     .btn-bawaslu-masuk:hover { background: #df4215; color: #fff; }
     .btn-bawaslu-pulang { background: #b98212; color: #fff; border: 0; border-radius: 8px; font-size: 13px; font-weight: 600; padding: 9px 17px; }
@@ -52,7 +52,7 @@
     .status-bawaslu-box h5 { color: #172033 !important; font-size: 21px; font-weight: 700; }
     .status-bawaslu-box .text-muted { color: #8293ad !important; font-size: 10px; letter-spacing: .45px; }
 
-    /* Tabel riwayat absensi */
+    /* Tabel riwayat presensi */
     .table-bawaslu { margin-bottom: 0; width: 100%; border-collapse: collapse; }
     .table-bawaslu thead th { background: #1b2636; color: #fff; border: 0; font-size: 9px; font-weight: 700; letter-spacing: .35px; text-transform: uppercase; padding: 10px 12px; white-space: nowrap; }
     .table-bawaslu tbody td { background: #fff; color: #334155; border-top: 1px solid #edf0f4; font-size: 12px; padding: 10px 12px; vertical-align: middle; }
@@ -114,15 +114,15 @@
                         </button>
                     @elseif(($status ?? 'Belum absen') == 'Belum absen')
                         <a href="{{ route('pegawai.absensi.index') }}" class="btn btn-bawaslu-masuk">
-                            <i class="bi bi-camera-fill me-2"></i> absensi Masuk
+                            <i class="bi bi-camera-fill me-2"></i> presensi Masuk
                         </a>
                     @elseif(($status ?? '') == 'Sudah Check-In, belum Check-Out')
                         <a href="{{ route('pegawai.absensi.index') }}" class="btn btn-bawaslu-pulang">
-                            <i class="bi bi-box-arrow-right me-2"></i> absensi Pulang
+                            <i class="bi bi-box-arrow-right me-2"></i> presensi Pulang
                         </a>
                     @else
                         <button class="btn btn-light text-muted fw-bold" disabled>
-                            <i class="bi bi-check-circle-fill text-success me-1"></i> absensi Hari Ini Selesai
+                            <i class="bi bi-check-circle-fill text-success me-1"></i> presensi Hari Ini Selesai
                         </button>
                     @endif
                 </div>
@@ -131,7 +131,7 @@
     </div>
 </div>
 
-<!-- Informasi Status absensi Hari Ini -->
+<!-- Informasi Status presensi Hari Ini -->
 <div class="row mb-4">
     <div class="col-md-12">
         <div class="card card-bawaslu">
@@ -144,7 +144,7 @@
                         <div>
                             <span class="text-muted small text-uppercase font-weight-bold">Status Kehadiran Hari Ini</span>
                             <h5 class="mb-0 fw-bold text-dark mt-1">
-                                {{ $isLibur ? 'Libur (Tidak ada absensi)' : ($status ?? 'Belum absen') }}
+                                {{ $isLibur ? 'Libur (Tidak ada presensi)' : ($status ?? 'Belum absen') }}
                             </h5>
                         </div>
                     </div>
@@ -159,7 +159,7 @@
     </div>
 </div>
 
-<!-- Tabel Riwayat absensi dengan Filter Tanggal -->
+<!-- Tabel Riwayat presensi dengan Filter Tanggal -->
 <div class="row">
     <div class="col-md-12">
         <div class="card card-bawaslu">
@@ -167,7 +167,7 @@
             <!-- HEADER TABEL DENGAN FORM FILTER & TOMBOL CEPAT -->
             <div class="card-header card-bawaslu-header d-flex justify-content-between align-items-center flex-wrap gap-3">
                 <h5 class="mb-0 fw-bold text-dark">
-                    <i class="bi bi-journal-check me-2" style="color: var(--bawaslu-orange);"></i>Riwayat absensi
+                    <i class="bi bi-journal-check me-2" style="color: var(--bawaslu-orange);"></i>Riwayat presensi
                 </h5>
                 
                 <div class="d-flex align-items-center gap-2 flex-wrap">
@@ -311,7 +311,7 @@
                             <tr>
                                 <td colspan="5" class="text-center py-4 text-muted">
                                     <i class="bi bi-inbox fs-2 d-block mb-2 text-secondary"></i>
-                                    Belum ada riwayat absensi pada periode ini.
+                                    Belum ada riwayat presensi pada periode ini.
                                 </td>
                             </tr>
                             @endforelse

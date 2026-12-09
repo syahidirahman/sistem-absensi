@@ -109,7 +109,7 @@
     <div class="card-body p-4">
         
         <!-- ========== FORM FILTER ========== -->
-        <form method="GET" action="{{ route('admin.Presensi.index') }}">
+        <form method="GET" action="{{ route('admin.absensi.index') }}">
             <div class="filter-box">
                 <div class="row g-2 align-items-end">
                     <div class="col-md-3">
@@ -147,7 +147,7 @@
                         <button type="submit" class="btn btn-maroon w-100">
                             <i class="bi bi-search me-1"></i> Cari
                         </button>
-                        <a href="{{ route('admin.Presensi.index') }}" class="btn btn-outline-secondary w-50" title="Reset">
+                        <a href="{{ route('admin.absensi.index') }}" class="btn btn-outline-secondary w-50" title="Reset">
                             <i class="bi bi-arrow-counterclockwise"></i>
                         </a>
                     </div>
