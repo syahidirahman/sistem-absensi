@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class ProfileController extends Controller
 {
@@ -21,9 +22,71 @@ class ProfileController extends Controller
         $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|email|unique:users,email,' . $user->id,
-            'foto_profil' => 'nullable|image|max:2048',
+            'foto_profil_crop' => 'nullable|string|max:3145728',
             'password' => 'nullable|string|min:8|confirmed',
         ]);
+
+        $newPhotoPath = null;
+
+        if ($request->filled('foto_profil_crop')) {
+            $imageData = $request->input('foto_profil_crop');
+
+            if (!preg_match('/^data:image\/png;base64,/', $imageData)) {
+                return back()
+                    ->withErrors([
+                        'foto_profil_crop' => 'Format foto tidak valid.'
+                    ])
+                    ->withInput();
+            }
+
+            $base64 = substr(
+                $imageData,
+                strpos($imageData, ',') + 1
+            );
+
+            $decodedImage = base64_decode($base64, true);
+
+            if (
+                $decodedImage === false ||
+                strlen($decodedImage) > 2 * 1024 * 1024
+            ) {
+                return back()
+                    ->withErrors([
+                        'foto_profil_crop' => 'Ukuran foto hasil crop maksimal 2 MB.'
+                    ])
+                    ->withInput();
+            }
+
+            $imageInfo = getimagesizefromstring($decodedImage);
+
+            if (
+                $imageInfo === false ||
+                ($imageInfo['mime'] ?? '') !== 'image/png'
+            ) {
+                return back()
+                    ->withErrors([
+                        'foto_profil_crop' => 'File hasil crop bukan gambar PNG yang valid.'
+                    ])
+                    ->withInput();
+            }
+
+            $newPhotoPath = 'profile_photos/profile_'
+                . $user->id . '_'
+                . Str::uuid() . '.png';
+
+            $stored = Storage::disk('public')->put(
+                $newPhotoPath,
+                $decodedImage
+            );
+
+            if (!$stored) {
+                return back()
+                    ->withErrors([
+                        'foto_profil_crop' => 'Foto gagal disimpan. Silakan coba kembali.'
+                    ])
+                    ->withInput();
+            }
+        }
 
         $user->name = $request->name;
         $user->email = $request->email;
@@ -32,17 +95,28 @@ class ProfileController extends Controller
             $user->password = Hash::make($request->password);
         }
 
-        if ($request->hasFile('foto_profil')) {
-            if ($user->foto_profil) {
-                Storage::disk('public')->delete($user->foto_profil);
-            }
-            $path = $request->file('foto_profil')->store('profile_photos', 'public');
-            $user->foto_profil = $path;
+        $oldPhotoPath = $user->foto_profil;
+
+        if ($newPhotoPath !== null) {
+            $user->foto_profil = $newPhotoPath;
         }
 
-        $user->save();
+        try {
+            $user->save();
+        } catch (\Throwable $e) {
+            if ($newPhotoPath !== null) {
+                Storage::disk('public')->delete($newPhotoPath);
+            }
 
-        return redirect()->route('admin.profile.index')
-                         ->with('success', 'Profil admin berhasil diperbarui!');
+            throw $e;
+        }
+
+        if ($newPhotoPath !== null && $oldPhotoPath) {
+            Storage::disk('public')->delete($oldPhotoPath);
+        }
+
+        return redirect()
+            ->route('admin.profile.index')
+            ->with('success', 'Profil admin berhasil diperbarui!');
     }
 }

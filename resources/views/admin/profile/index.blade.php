@@ -3,6 +3,9 @@
 @section('title', 'Profil Admin')
 
 @section('content')
+<link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.css">
 <style>
     /* Styling Khusus Halaman Profil */
     .card-header {
@@ -132,25 +135,67 @@
                     @method('PUT')
 
                     <!-- Foto Profil -->
-                    <div class="text-center mb-4 pb-3 border-bottom">
-                        @if(auth()->user()->foto_profil)
-                            <img src="{{ asset('storage/' . auth()->user()->foto_profil) }}" 
-                                 class="profile-avatar-large mb-3" 
-                                 alt="Foto Profil">
-                        @else
-                            <div class="profile-avatar-placeholder mb-3">
-                                {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
-                            </div>
-                        @endif
-                        <div class="mt-2">
-                            <label for="foto_profil" class="btn btn-sm btn-outline-secondary px-3">
-                                <i class="bi bi-camera me-1"></i> Ganti Foto Profil
-                            </label>
-                            <input type="file" name="foto_profil" id="foto_profil" class="d-none @error('foto_profil') is-invalid @enderror" accept="image/*">
-                            <div class="text-muted mt-2" style="font-size: 12px;">Format: JPG, PNG. Maksimal 2MB.</div>
-                            @error('foto_profil')<div class="text-danger small mt-1">{{ $message }}</div>@enderror
-                        </div>
-                    </div>
+ 
+<!-- Foto Profil -->
+<div class="text-center mb-4 pb-3 border-bottom">
+
+    @if(auth()->user()->foto_profil)
+        <img
+            src="{{ asset('storage/' . auth()->user()->foto_profil) }}"
+            id="previewAvatar"
+            class="profile-avatar-large mb-3"
+            alt="Foto Profil">
+
+        <div id="avatarPlaceholder"
+             class="profile-avatar-placeholder mb-3 d-none">
+            {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
+        </div>
+    @else
+        <img
+            src=""
+            id="previewAvatar"
+            class="profile-avatar-large mb-3 d-none"
+            alt="Foto Profil">
+
+        <div id="avatarPlaceholder"
+             class="profile-avatar-placeholder mb-3">
+            {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
+        </div>
+    @endif
+
+    <div class="mt-2">
+
+        <label for="foto_profil"
+               class="btn btn-sm btn-outline-secondary px-3">
+            <i class="bi bi-camera me-1"></i>
+            Ganti Foto Profil
+        </label>
+
+        <input
+            type="file"
+            id="foto_profil"
+            class="d-none"
+            accept="image/jpeg,image/png,image/webp">
+
+        <input
+            type="hidden"
+            name="foto_profil_crop"
+            id="foto_profil_crop">
+
+        <div class="text-muted mt-2" style="font-size: 12px;">
+            Format: JPG, PNG, WEBP. Maksimal 2MB.
+        </div>
+
+        @error('foto_profil_crop')
+            <div class="text-danger small mt-1">
+                {{ $message }}
+            </div>
+        @enderror
+
+    </div>
+</div>
+
+
 
                     <!-- Informasi Akun -->
                     <div class="section-title">
@@ -214,26 +259,80 @@
                         </button>
                     </div>
                 </form>
+
+<!-- Modal Crop Foto Profil -->
+<div class="modal fade"
+     id="cropModal"
+     tabindex="-1"
+     aria-labelledby="cropModalLabel"
+     aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title" id="cropModalLabel">
+                    Atur Foto Profil
+                </h5>
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal"
+                        aria-label="Tutup">
+                </button>
+            </div>
+
+            <div class="modal-body">
+
+                <div style="width: 100%; max-height: 400px; overflow: hidden;">
+                    <img
+                        id="cropImage"
+                        src=""
+                        alt="Foto yang akan dipotong"
+                        style="display: block; max-width: 100%;">
+                </div>
+
+                <p class="text-muted small mt-3 mb-0">
+                    Geser atau perbesar foto untuk mengatur posisi yang diinginkan.
+                </p>
+
+            </div>
+
+            <div class="modal-footer">
+
+                <button type="button"
+                        class="btn btn-kembali"
+                        data-bs-dismiss="modal">
+                    Batal
+                </button>
+
+                <button type="button"
+                        class="btn btn-maroon"
+                        id="cropButton">
+                    <i class="bi bi-check-circle me-1"></i>
+                    Gunakan Foto
+                </button>
+
+            </div>
+
+        </div>
+    </div>
+</div>
+
             </div>
         </div>
     </div>
 </div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js"></script>
 <script>
-    // Script untuk menampilkan notifikasi saat foto dipilih
-document.getElementById('foto_profil').addEventListener('change', function(e) {
-    const file = e.target.files[0];
-
-    if (!file) return;
-
-    window.showToast('Foto profil dipilih: ' + file.name, 'info');
-});
-
-    // Script untuk Toggle Password (Ikon Mata)
+    // Script Toggle Password (Ikon Mata)
     function togglePassword(inputId, iconId) {
-        var input = document.getElementById(inputId);
-        var icon = document.getElementById(iconId);
-        
+        const input = document.getElementById(inputId);
+        const icon = document.getElementById(iconId);
+
+        if (!input || !icon) return;
+
         if (input.type === 'password') {
             input.type = 'text';
             icon.classList.remove('bi-eye');
@@ -244,5 +343,173 @@ document.getElementById('foto_profil').addEventListener('change', function(e) {
             icon.classList.add('bi-eye');
         }
     }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        const imageInput = document.getElementById('foto_profil');
+        const cropImage = document.getElementById('cropImage');
+        const cropButton = document.getElementById('cropButton');
+        const cropModalElement = document.getElementById('cropModal');
+        const fotoProfilCrop = document.getElementById('foto_profil_crop');
+        const previewAvatar = document.getElementById('previewAvatar');
+        const avatarPlaceholder = document.getElementById('avatarPlaceholder');
+
+        if (
+            !imageInput ||
+            !cropImage ||
+            !cropButton ||
+            !cropModalElement ||
+            !fotoProfilCrop ||
+            !previewAvatar
+        ) {
+            return;
+        }
+
+        if (typeof bootstrap === 'undefined') {
+            console.error('Bootstrap JS belum dimuat.');
+            return;
+        }
+
+        if (typeof Cropper === 'undefined') {
+            console.error('CropperJS belum berhasil dimuat.');
+            return;
+        }
+
+        const cropModal = new bootstrap.Modal(cropModalElement);
+
+        let cropper = null;
+        let selectedObjectUrl = null;
+
+        // Ketika foto dipilih
+        imageInput.addEventListener('change', function (e) {
+            const file = e.target.files[0];
+
+            if (!file) return;
+
+            const allowedTypes = [
+                'image/jpeg',
+                'image/png',
+                'image/webp'
+            ];
+
+            if (!allowedTypes.includes(file.type)) {
+                window.showToast?.(
+                    'Format foto harus JPG, PNG, atau WEBP.',
+                    'error'
+                );
+
+                imageInput.value = '';
+                return;
+            }
+
+            if (file.size > 2 * 1024 * 1024) {
+                window.showToast?.(
+                    'Ukuran foto maksimal 2 MB.',
+                    'error'
+                );
+
+                imageInput.value = '';
+                return;
+            }
+
+            window.showToast?.(
+                'Foto profil dipilih: ' + file.name,
+                'info'
+            );
+
+            if (selectedObjectUrl) {
+                URL.revokeObjectURL(selectedObjectUrl);
+            }
+
+            selectedObjectUrl = URL.createObjectURL(file);
+            cropImage.src = selectedObjectUrl;
+
+            cropModal.show();
+        });
+
+        // Aktifkan Cropper setelah modal terbuka
+        cropModalElement.addEventListener('shown.bs.modal', function () {
+            if (cropper) {
+                cropper.destroy();
+                cropper = null;
+            }
+
+            cropper = new Cropper(cropImage, {
+                aspectRatio: 1,
+                viewMode: 1,
+                dragMode: 'move',
+                autoCropArea: 1,
+                responsive: true,
+                restore: false,
+                guides: true,
+                center: true,
+                highlight: false,
+                background: false,
+                movable: true,
+                zoomable: true,
+                zoomOnWheel: true,
+                cropBoxMovable: true,
+                cropBoxResizable: true,
+                minCropBoxWidth: 100,
+                minCropBoxHeight: 100
+            });
+        });
+
+        // Gunakan hasil crop
+        cropButton.addEventListener('click', function () {
+            if (!cropper) return;
+
+            const canvas = cropper.getCroppedCanvas({
+                width: 300,
+                height: 300,
+                imageSmoothingEnabled: true,
+                imageSmoothingQuality: 'high'
+            });
+
+            if (!canvas) {
+                window.showToast?.(
+                    'Gagal memproses foto.',
+                    'error'
+                );
+                return;
+            }
+
+            const croppedImage = canvas.toDataURL('image/png');
+
+            // Masukkan hasil crop ke input tersembunyi
+            fotoProfilCrop.value = croppedImage;
+
+            // Tampilkan preview
+            previewAvatar.src = croppedImage;
+            previewAvatar.classList.remove('d-none');
+
+            if (avatarPlaceholder) {
+                avatarPlaceholder.classList.add('d-none');
+            }
+
+            cropModal.hide();
+
+            window.showToast?.(
+                'Foto berhasil dipotong. Silakan simpan perubahan.',
+                'success'
+            );
+        });
+
+        // Bersihkan Cropper setelah modal ditutup
+        cropModalElement.addEventListener('hidden.bs.modal', function () {
+            if (cropper) {
+                cropper.destroy();
+                cropper = null;
+            }
+
+            imageInput.value = '';
+        });
+
+        // Bersihkan URL sementara
+        window.addEventListener('beforeunload', function () {
+            if (selectedObjectUrl) {
+                URL.revokeObjectURL(selectedObjectUrl);
+            }
+        });
+    });
 </script>
 @endsection
