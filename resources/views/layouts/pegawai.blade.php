@@ -1,5 +1,4 @@
-﻿
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
@@ -53,19 +52,19 @@
         ========================= */
 
         .navbar-bawaslu {
-    background-color: var(--bawaslu-red) !important;
-    border-bottom: 3px solid var(--bawaslu-orange);
-    box-shadow: none;
-    padding: 12px 0;
+            background-color: var(--bawaslu-red) !important;
+            border-bottom: 3px solid var(--bawaslu-orange);
+            box-shadow: none;
+            padding: 12px 0;
 
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    width: 100%;
-    z-index: 1030;
-    margin: 0 !important;
-}
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            width: 100%;
+            z-index: 1030;
+            margin: 0 !important;
+        }
 
         .navbar-bawaslu .navbar-brand {
             font-weight: 700;
@@ -106,12 +105,28 @@
            MENU NAVIGASI
         ========================= */
 
+        .navbar-bawaslu .navbar-nav {
+            align-items: center !important;
+            gap: 8px !important;
+        }
+
+        .navbar-bawaslu .nav-item {
+            display: flex;
+            align-items: center;
+        }
+
         .navbar-bawaslu .nav-link {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 40px;
             color: rgba(255, 255, 255, 0.9) !important;
             font-weight: 500;
             font-size: 13px;
             padding: 8px 14px !important;
+            line-height: 1.4;
             border-radius: 7px;
+            white-space: nowrap;
             transition: all 0.3s ease;
         }
 
@@ -130,13 +145,22 @@
         ========================= */
 
         .btn-logout {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 40px;
+            width: auto !important;
             background: transparent;
             color: #ffffff !important;
             border: 1px solid #570b10;
             border-radius: 7px;
-            padding: 6px 15px !important;
+            padding: 8px 14px !important;
             font-size: 13px;
             font-weight: 500;
+            line-height: 1.4;
+            white-space: nowrap;
+            text-align: center !important;
+            margin: 0;
             transition: all 0.3s ease;
         }
 
@@ -144,6 +168,12 @@
             background: #6f0d13 !important;
             color: #ffffff !important;
             border-color: #570b10;
+        }
+
+        .navbar-bawaslu .nav-item form {
+            display: flex;
+            align-items: center;
+            margin: 0;
         }
 
         /* =========================
@@ -161,11 +191,11 @@
         ========================= */
 
         body > .container.my-4 {
-    flex: 1 0 auto;
-    width: 100%;
-    margin-top: 100px !important;
-    margin-bottom: 20px !important;
-}
+            flex: 1 0 auto;
+            width: 100%;
+            margin-top: 100px !important;
+            margin-bottom: 20px !important;
+        }
 
         /* =========================
            FOOTER
@@ -197,18 +227,29 @@
 
             .navbar-bawaslu .navbar-nav {
                 align-items: stretch !important;
+                gap: 6px !important;
+                margin-top: 12px !important;
             }
 
-            .navbar-bawaslu .nav-link {
+            .navbar-bawaslu .nav-item {
+                width: 100%;
+            }
+
+            .navbar-bawaslu .nav-link,
+            .navbar-bawaslu .btn-logout {
+                width: 100% !important;
+                min-height: 40px;
+                justify-content: flex-start;
+                text-align: left !important;
                 padding: 10px 12px !important;
             }
 
-            .btn-logout {
+            .navbar-bawaslu .nav-item form {
                 width: 100%;
-                text-align: left;
             }
 
             body > .container.my-4 {
+                margin-top: 90px !important;
                 padding-left: 15px;
                 padding-right: 15px;
             }
@@ -254,9 +295,10 @@
 
             <div class="collapse navbar-collapse" id="navbarNav">
 
-                <ul class="navbar-nav ms-auto align-items-lg-center gap-2 mt-3 mt-lg-0">
+                <ul class="navbar-nav ms-auto align-items-center gap-2 mt-3 mt-lg-0">
 
                     <li class="nav-item">
+
                         <a
                             class="nav-link {{ request()->routeIs('pegawai.dashboard') ? 'active' : '' }}"
                             href="{{ route('pegawai.dashboard') }}">
@@ -265,6 +307,7 @@
                             Dashboard
 
                         </a>
+
                     </li>
 
                     {{-- Menu Presensi dinonaktifkan sesuai kode sebelumnya
@@ -281,6 +324,7 @@
                     --}}
 
                     <li class="nav-item">
+
                         <a
                             class="nav-link {{ request()->routeIs('pegawai.profile.*') ? 'active' : '' }}"
                             href="{{ route('pegawai.profile.index') }}">
@@ -289,6 +333,7 @@
                             Profil
 
                         </a>
+
                     </li>
 
                     <li class="nav-item ms-lg-2">
@@ -297,7 +342,7 @@
 
                             @csrf
 
-                            <button type="submit" class="btn btn-logout w-100 text-start">
+                            <button type="submit" class="btn btn-logout">
 
                                 <i class="bi bi-box-arrow-right me-1"></i>
                                 Logout
