@@ -233,11 +233,11 @@
                             <i class="bi bi-grid-1x2-fill me-1"></i> Dashboard
                         </a>
                     </li>
-                    <li class="nav-item">
+                    {{-- <li class="nav-item">
                         <a class="nav-link {{ request()->routeIs('pegawai.absensi.*') ? 'active' : '' }}" href="{{ route('pegawai.absensi.index') }}">
                             <i class="bi bi-camera-fill me-1"></i> presensi
                         </a>
-                    </li>
+                    </li> --}}
                     <li class="nav-item">
                         <a class="nav-link {{ request()->routeIs('pegawai.profile.*') ? 'active' : '' }}" href="{{ route('pegawai.profile.index') }}">
                             <i class="bi bi-person-circle me-1"></i> Profil
