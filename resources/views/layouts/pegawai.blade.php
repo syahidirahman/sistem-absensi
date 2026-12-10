@@ -274,7 +274,7 @@
                 <img src="{{ asset('images/logo-bawaslu.png') }}" alt="Logo BAWASLU">
 
                 <div class="brand-text">
-                    <span class="brand-title">E-presensi</span>
+                    <span class="brand-title">SENSI</span>
                     <span class="brand-sub">BAWASLU PROVINSI KALIMANTAN SELATAN</span>
                 </div>
 
