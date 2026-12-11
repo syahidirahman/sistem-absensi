@@ -208,6 +208,78 @@
             height: auto;
             overflow: visible;
         }
+        /* =========================
+   ANIMASI KONTEN ADMIN
+========================= */
+
+.content-body {
+    animation: adminPageEnter 0.3s ease-out both;
+}
+
+@keyframes adminPageEnter {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Animasi kartu dashboard */
+.content-body .card {
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.content-body .card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 14px rgba(0, 0, 0, 0.06);
+}
+
+/* Animasi tombol */
+.content-body .btn {
+    transition:
+        background-color 0.2s ease,
+        border-color 0.2s ease,
+        color 0.2s ease,
+        transform 0.2s ease;
+}
+
+.content-body .btn:hover {
+    transform: translateY(-1px);
+}
+
+/* Animasi menu sidebar */
+.sidebar-menu .nav-link {
+    transition:
+        background-color 0.2s ease,
+        color 0.2s ease;
+}
+
+/* Animasi tombol logout */
+.btn-logout {
+    transition:
+        background-color 0.2s ease,
+        color 0.2s ease,
+        border-color 0.2s ease;
+}
+
+/* Hormati pengaturan pengurangan animasi */
+@media (prefers-reduced-motion: reduce) {
+    .content-body,
+    .content-body .card,
+    .content-body .btn,
+    .sidebar-menu .nav-link,
+    .btn-logout {
+        animation: none !important;
+        transition: none !important;
+        transform: none !important;
+    }
+}
 
         /* --- GLOBAL STYLING --- */
         .card {

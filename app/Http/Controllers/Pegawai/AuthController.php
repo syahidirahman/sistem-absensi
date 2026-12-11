@@ -29,9 +29,10 @@ class AuthController extends Controller
         }
 
         if (!Hash::check($request->password, $user->password)) {
-            return back()->withErrors(['password' => 'Password salah'])->withInput();
-        }
-
+    return back()->withErrors([
+        'password' => 'Kata sandi yang Anda masukkan salah.'
+    ])->withInput();
+}
         if ($user->role !== 'pegawai') {
             return back()->withErrors(['nip' => 'Akses ditolak. Akun ini bukan Pegawai. Silakan login melalui halaman Login Admin.'])->withInput();
         }

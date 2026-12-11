@@ -198,6 +198,78 @@
         }
 
         /* =========================
+   ANIMASI KONTEN PEGAWAI
+========================= */
+
+body > .container.my-4 {
+    animation: pegawaiPageEnter 0.3s ease-out both;
+}
+
+@keyframes pegawaiPageEnter {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Animasi kartu */
+body > .container.my-4 .card {
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+body > .container.my-4 .card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 14px rgba(0, 0, 0, 0.06);
+}
+
+/* Animasi tombol */
+body > .container.my-4 .btn {
+    transition:
+        background-color 0.2s ease,
+        border-color 0.2s ease,
+        color 0.2s ease,
+        transform 0.2s ease;
+}
+
+body > .container.my-4 .btn:hover {
+    transform: translateY(-1px);
+}
+
+/* Animasi navigasi */
+.navbar-bawaslu .nav-link {
+    transition:
+        background-color 0.2s ease,
+        color 0.2s ease;
+}
+
+/* Animasi logout */
+.navbar-bawaslu .btn-logout {
+    transition:
+        background-color 0.2s ease,
+        color 0.2s ease,
+        border-color 0.2s ease;
+}
+
+/* Aksesibilitas */
+@media (prefers-reduced-motion: reduce) {
+    body > .container.my-4,
+    body > .container.my-4 .card,
+    body > .container.my-4 .btn,
+    .navbar-bawaslu .nav-link,
+    .navbar-bawaslu .btn-logout {
+        animation: none !important;
+        transition: none !important;
+        transform: none !important;
+    }
+}
+        /* =========================
            FOOTER
         ========================= */
 

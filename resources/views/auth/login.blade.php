@@ -423,6 +423,419 @@
                 padding: 1.5rem 1.1rem;
             }
         }
+
+
+/* =========================================
+   SENSI — PREMIUM SEAMLESS LOGIN
+   Final CSS
+   ========================================= */
+
+:root {
+    --sensi-maroon: #921318;
+    --sensi-red: #c5222b;
+    --sensi-ink: #252936;
+    --sensi-muted: #747b89;
+    --sensi-border: #e5e7eb;
+}
+
+/* Mencegah halaman utama memiliki scroll */
+html,
+body {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    margin: 0;
+    overflow: hidden;
+}
+
+body {
+    background: #f2f3f5;
+}
+
+/* Layout utama */
+.login-shell {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 !important;
+
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+
+    padding: 12px !important;
+    box-sizing: border-box;
+    overflow: hidden;
+
+    border-radius: 22px;
+    background: #f2f3f5;
+}
+
+/* Panel branding */
+.brand-panel {
+    position: relative;
+    isolation: isolate;
+
+    height: 100%;
+    min-height: 0;
+    box-sizing: border-box;
+    overflow: hidden;
+
+    padding: clamp(28px, 4vw, 58px);
+
+    border-radius: 15px 0 0 15px !important;
+
+    background:
+        radial-gradient(
+            circle at 15% 15%,
+            rgba(255,255,255,.12),
+            transparent 38%
+        ),
+        linear-gradient(
+            145deg,
+            #a51c23 0%,
+            #921318 50%,
+            #690e14 100%
+        );
+
+    color: #fff;
+}
+
+/* Ornamen dekoratif */
+.brand-panel::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+
+    width: 350px;
+    height: 350px;
+
+    right: -160px;
+    bottom: -170px;
+
+    border: 1px solid rgba(255,255,255,.13);
+    border-radius: 50%;
+
+    box-shadow:
+        0 0 0 35px rgba(255,255,255,.025),
+        0 0 0 75px rgba(255,255,255,.018);
+
+    pointer-events: none;
+}
+
+/* Panel form */
+.form-panel {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    height: 100%;
+    min-height: 0;
+    box-sizing: border-box;
+    overflow: hidden;
+
+    padding: clamp(24px, 4vw, 58px);
+
+    border-radius: 0 15px 15px 0 !important;
+
+    background: #fff;
+}
+
+/* Kontainer form */
+.login-card {
+    width: 100%;
+    max-width: 410px;
+    margin: auto;
+
+    padding: 0;
+
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+/* Judul */
+.login-card h1,
+.login-card h2 {
+    color: var(--sensi-ink);
+    font-weight: 750;
+    letter-spacing: -.6px;
+}
+
+/* Deskripsi */
+.login-card p {
+    color: var(--sensi-muted);
+}
+
+/* Label */
+.login-card .form-label {
+    margin-bottom: 8px;
+    color: #343946;
+    font-size: 13px;
+    font-weight: 650;
+}
+
+/* Jarak antar input */
+.login-card .mb-3 {
+    margin-bottom: 17px !important;
+}
+
+/* Input */
+.login-card .form-control {
+    min-height: 47px;
+    padding: 11px 14px;
+
+    border: 1px solid var(--sensi-border) !important;
+    border-radius: 10px !important;
+
+    background: #fafbfc !important;
+    color: var(--sensi-ink);
+
+    font-size: 14px;
+
+    box-shadow: none !important;
+
+    transition:
+        border-color .2s ease,
+        background .2s ease,
+        box-shadow .2s ease;
+}
+
+.login-card .form-control:focus {
+    border-color: var(--sensi-maroon) !important;
+    background: #fff !important;
+
+    box-shadow:
+        0 0 0 3px rgba(146,19,24,.08) !important;
+}
+
+/* Input password dan tombol mata */
+.login-card .input-group .form-control {
+    border-radius: 10px 0 0 10px !important;
+}
+
+.login-card .input-group .btn-toggle {
+    border: 1px solid var(--sensi-border) !important;
+    border-left: 0 !important;
+    border-radius: 0 10px 10px 0 !important;
+
+    background: #fafbfc !important;
+    color: var(--sensi-muted);
+}
+
+/* Tombol login */
+.login-card .btn-login {
+    width: 100%;
+    min-height: 48px;
+
+    margin-top: 5px;
+
+    border: 0 !important;
+    border-radius: 10px !important;
+
+    background: linear-gradient(
+        135deg,
+        #a51c23,
+        #811018
+    ) !important;
+
+    color: #fff !important;
+    font-weight: 650;
+
+    box-shadow: 0 6px 16px rgba(146,19,24,.16);
+
+    transition:
+        transform .2s ease,
+        box-shadow .2s ease;
+}
+
+.login-card .btn-login:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 9px 20px rgba(146,19,24,.23);
+}
+
+/* Logo */
+.logo-tile {
+    border-radius: 15px !important;
+    transition: transform .2s ease;
+}
+
+.logo-tile:hover {
+    transform: translateY(-2px);
+}
+
+/* Animasi masuk */
+@keyframes sensiBrandEnter {
+    from {
+        opacity: 0;
+        transform: translateX(-8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes sensiFormEnter {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.brand-panel {
+    animation: sensiBrandEnter .4s ease both;
+}
+
+.login-card {
+    animation: sensiFormEnter .45s ease .05s both;
+}
+
+/* =========================================
+   RESPONSIVE — TABLET & HP
+   ========================================= */
+
+@media (max-width: 768px) {
+    .login-shell {
+        grid-template-columns: 1fr;
+        grid-template-rows: 30% 70%;
+
+        height: 100vh;
+        height: 100dvh;
+
+        padding: 9px !important;
+        border-radius: 17px;
+    }
+
+    .brand-panel {
+        height: 100%;
+        min-height: 0;
+
+        padding: 18px 22px;
+
+        border-radius: 12px 12px 0 0 !important;
+    }
+
+    .form-panel {
+        height: 100%;
+        min-height: 0;
+
+        padding: 15px 22px;
+
+        border-radius: 0 0 12px 12px !important;
+    }
+
+    .login-card {
+        max-width: 430px;
+    }
+
+    .login-card .mb-3 {
+        margin-bottom: 12px !important;
+    }
+
+    .login-card .form-label {
+        margin-bottom: 6px;
+    }
+
+    .login-card .form-control {
+        min-height: 43px;
+    }
+
+    .login-card .btn-login {
+        min-height: 44px;
+    }
+}
+
+/* HP dengan layar pendek */
+@media (max-width: 768px) and (max-height: 700px) {
+    .login-shell {
+        grid-template-rows: 25% 75%;
+        padding: 7px !important;
+    }
+
+    .brand-panel {
+        padding: 12px 18px;
+    }
+
+    .form-panel {
+        padding: 10px 18px;
+    }
+
+    .login-card .mb-3 {
+        margin-bottom: 9px !important;
+    }
+
+    .login-card .form-control {
+        min-height: 40px;
+    }
+
+    .login-card .btn-login {
+        min-height: 41px;
+    }
+}
+
+/* Aksesibilitas */
+@media (prefers-reduced-motion: reduce) {
+    .brand-panel,
+    .login-card {
+        animation: none !important;
+    }
+
+    *,
+    *::before,
+    *::after {
+        transition: none !important;
+    }
+}
+
+
+/* =========================================
+   SENSI LOGIN LOADING
+   ========================================= */
+
+.btn-masuk:disabled {
+    opacity: .85;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+/* Spinner loading */
+.sensi-spinner {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    margin-right: 9px;
+    vertical-align: -3px;
+
+    border: 2px solid rgba(255, 255, 255, .35);
+    border-top-color: #fff;
+    border-radius: 50%;
+
+    animation: sensiSpin .7s linear infinite;
+}
+
+@keyframes sensiSpin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Transisi tombol */
+.btn-masuk {
+    transition:
+        opacity .2s ease,
+        box-shadow .2s ease,
+        background-color .2s ease;
+}
+
     </style>
 </head>
 <body>
@@ -510,17 +923,82 @@
 </div>
 
 <script>
-    function togglePassword() {
-        const passwordInput = document.getElementById('password');
-        const toggleIcon = document.getElementById('toggleIcon');
-        if (passwordInput.type === 'password') {
-            passwordInput.type = 'text';
-            toggleIcon.classList.replace('bi-eye', 'bi-eye-slash');
-        } else {
-            passwordInput.type = 'password';
-            toggleIcon.classList.replace('bi-eye-slash', 'bi-eye');
-        }
+    
+/* =========================================
+   SENSI LOGIN JAVASCRIPT
+   Password Toggle + Submit Loading
+   ========================================= */
+
+// Tampilkan / sembunyikan password
+function togglePassword() {
+    const passwordInput = document.getElementById('password');
+    const toggleIcon = document.getElementById('toggleIcon');
+
+    if (!passwordInput || !toggleIcon) return;
+
+    if (passwordInput.type === 'password') {
+        passwordInput.type = 'text';
+        toggleIcon.classList.replace('bi-eye', 'bi-eye-slash');
+    } else {
+        passwordInput.type = 'password';
+        toggleIcon.classList.replace('bi-eye-slash', 'bi-eye');
     }
+}
+
+// Efek loading ketika form login dikirim
+document.addEventListener('DOMContentLoaded', function () {
+
+    const loginForms = document.querySelectorAll(
+        '.login-shell form'
+    );
+
+    loginForms.forEach(function (form) {
+
+        const button = form.querySelector(
+            'button[type="submit"]'
+        );
+
+        if (!button) return;
+
+        const originalContent = button.innerHTML;
+
+        // Pulihkan tombol
+        function restoreButton() {
+            button.disabled = false;
+            button.innerHTML = originalContent;
+            button.removeAttribute('aria-busy');
+            form.dataset.loading = 'false';
+        }
+
+        // Jalankan ketika form dikirim
+        form.addEventListener('submit', function (event) {
+
+            // Mencegah pengiriman berulang
+            if (form.dataset.loading === 'true') {
+                event.preventDefault();
+                return;
+            }
+
+            form.dataset.loading = 'true';
+
+            button.disabled = true;
+            button.setAttribute('aria-busy', 'true');
+
+            button.innerHTML = `
+                <span class="sensi-spinner"></span>
+                Memproses...
+            `;
+        });
+
+        // Pulihkan ketika pengguna kembali ke halaman
+        window.addEventListener('pageshow', function () {
+            restoreButton();
+        });
+
+    });
+
+});
+
 </script>
 
 @include('components.sensi-brand')
