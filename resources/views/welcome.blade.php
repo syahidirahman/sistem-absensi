@@ -498,12 +498,9 @@
 
 
         .admin-button:hover {
-
-            transform: translateY(-3px);
-
-            box-shadow:
-                0 13px 28px rgba(201, 0, 0, 0.35);
-        }
+    transform: translateY(-5px);
+    box-shadow: 0 15px 32px rgba(201, 0, 0, .35);
+}
 
 
         /* =====================================================
@@ -525,12 +522,9 @@
 
 
         .employee-button:hover {
-
-            transform: translateY(-3px);
-
-            box-shadow:
-                0 13px 28px rgba(169, 133, 50, 0.35);
-        }
+    transform: translateY(-5px);
+    box-shadow: 0 15px 32px rgba(169, 133, 50, .35);
+}
 
 
         /* =====================================================
@@ -1060,6 +1054,231 @@
             }
 
         }
+
+
+
+/* =====================================================
+   SENSI CINEMATIC ANIMATION
+===================================================== */
+
+/* Header entrance */
+.brand-header {
+    animation: brandEntrance 1s cubic-bezier(.2,.8,.2,1) both;
+}
+
+@keyframes brandEntrance {
+    from {
+        opacity: 0;
+        transform: translate3d(-35px, 0, 0);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+/* Card entrance */
+.attendance-card {
+    animation: cardEntrance 1.1s cubic-bezier(.16,1,.3,1) .12s both;
+    transform-origin: center;
+}
+
+@keyframes cardEntrance {
+    from {
+        opacity: 0;
+        transform: translate3d(0, 35px, 0) scale(.96);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+}
+
+/* Logo floating */
+.logo-container img {
+    animation: logoFloat 4s ease-in-out infinite;
+}
+
+@keyframes logoFloat {
+    0%, 100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-7px);
+    }
+}
+
+/* Animated decorative background */
+.decoration-left {
+    animation: decorationLeft 12s ease-in-out infinite alternate;
+}
+
+.decoration-right {
+    animation: decorationRight 15s ease-in-out infinite alternate;
+}
+
+@keyframes decorationLeft {
+    from {
+        translate: 0 0;
+    }
+    to {
+        translate: 25px -15px;
+    }
+}
+
+@keyframes decorationRight {
+    from {
+        translate: 0 0;
+    }
+    to {
+        translate: -25px 12px;
+    }
+}
+
+/* Background symbol */
+.background-symbol {
+    animation: symbolFloat 18s ease-in-out infinite alternate;
+}
+
+@keyframes symbolFloat {
+    from {
+        transform: translateY(-10px) rotate(-5deg);
+    }
+    to {
+        transform: translateY(15px) rotate(5deg);
+    }
+}
+
+/* Gold line entrance */
+.gold-line {
+    animation: lineReveal 1s ease .65s both;
+    transform-origin: center;
+}
+
+@keyframes lineReveal {
+    from {
+        opacity: 0;
+        transform: scaleX(0);
+    }
+    to {
+        opacity: 1;
+        transform: scaleX(1);
+    }
+}
+
+/* Button entrance */
+.login-button {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    animation: buttonEntrance .8s cubic-bezier(.2,.8,.2,1) both;
+}
+
+.login-button:nth-child(1) {
+    animation-delay: .45s;
+}
+
+.login-button:nth-child(2) {
+    animation-delay: .6s;
+}
+
+@keyframes buttonEntrance {
+    from {
+        opacity: 0;
+        transform: translateY(22px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Shine effect */
+.login-button::before {
+    content: "";
+    position: absolute;
+    z-index: 0;
+    top: -50%;
+    left: -100%;
+    width: 55%;
+    height: 200%;
+    background: linear-gradient(
+        110deg,
+        transparent,
+        rgba(255,255,255,.32),
+        transparent
+    );
+    transform: skewX(-20deg);
+    transition: left .7s ease;
+    pointer-events: none;
+}
+
+.login-button > * {
+    position: relative;
+    z-index: 1;
+}
+
+.login-button:hover::before {
+    left: 150%;
+}
+
+/* Button interaction */
+.login-button:hover {
+    transform: translateY(-5px);
+}
+
+.login-button:active {
+    transform: scale(.97);
+    transition: transform .12s ease;
+}
+
+.login-button:focus-visible {
+    outline: 3px solid #171717;
+    outline-offset: 4px;
+}
+
+/* Information entrance */
+.information {
+    animation: informationEntrance .8s ease .8s both;
+}
+
+@keyframes informationEntrance {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Footer entrance */
+.footer-line,
+.copyright {
+    animation: footerEntrance .8s ease 1s both;
+}
+
+@keyframes footerEntrance {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+/* Accessibility */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+    }
+}
 
     </style>
 

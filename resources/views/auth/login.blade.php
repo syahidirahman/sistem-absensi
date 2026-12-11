@@ -836,6 +836,36 @@ body {
         background-color .2s ease;
 }
 
+/* Tombol kembali ke dashboard */
+.btn-back-dashboard {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    width: 100%;
+    margin-top: 14px;
+    padding: 11px 16px;
+
+    color: #555;
+    background: transparent;
+
+    border: 1px solid #e2e2e2;
+    border-radius: 10px;
+
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+
+    transition: all .25s ease;
+}
+
+.btn-back-dashboard:hover {
+    color: #a80000;
+    background: #fff8f8;
+    border-color: #c90000;
+    transform: translateY(-2px);
+}
     </style>
 </head>
 <body>
@@ -909,6 +939,10 @@ body {
 
     <!-- Tombol Masuk -->
     <button type="submit" class="btn btn-masuk w-100">Masuk</button>
+    <a href="{{ url('/') }}" class="btn-back-dashboard">
+    <span>←</span>
+    Kembali ke Halaman Utamas
+</a>
 
     <div class="divider-atau">atau</div>
 
