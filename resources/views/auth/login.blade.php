@@ -941,7 +941,7 @@ body {
     <button type="submit" class="btn btn-masuk w-100">Masuk</button>
     <a href="{{ url('/') }}" class="btn-back-dashboard">
     <span>←</span>
-    Kembali ke Halaman Utamas
+    Kembali ke Halaman Utama
 </a>
 
     <div class="divider-atau">atau</div>
