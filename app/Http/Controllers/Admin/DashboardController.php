@@ -11,25 +11,44 @@ class DashboardController extends Controller
 {
     public function index()
     {
-        // Mengambil data statistik pegawai
+        // Total seluruh pegawai
         $totalPegawai = User::where('role', 'pegawai')->count();
 
+        // Total pegawai yang sudah melakukan presensi hari ini
         $totalHadir = Attendance::whereDate('check_in_time', today())
             ->count();
 
+        // Total pegawai yang terlambat
         $totalTerlambat = Attendance::whereDate('check_in_time', today())
             ->whereTime('check_in_time', '>', '08:00:00')
             ->count();
 
-        $totalAlpha = $totalPegawai -
-            Attendance::whereDate('check_in_time', today())
-                ->distinct('user_id')
-                ->count('user_id');
+        /*
+         * Pegawai yang sudah terdaftar sebelum hari ini
+         * menjadi dasar perhitungan Alpha.
+         *
+         * Akun yang baru dibuat hari ini tidak dihitung Alpha.
+         */
+        $pegawaiWajibPresensi = User::where('role', 'pegawai')
+            ->whereDate('created_at', '<', today())
+            ->select('id');
 
-        // Mengambil pengaturan sistem dari database
+        // Hitung pegawai yang sudah hadir dari kelompok tersebut
+        $pegawaiSudahHadir = Attendance::whereDate('check_in_time', today())
+            ->whereIn('user_id', $pegawaiWajibPresensi)
+            ->distinct()
+            ->count('user_id');
+
+        // Hitung Alpha
+        $totalAlpha = max(
+            0,
+            $pegawaiWajibPresensi->count() - $pegawaiSudahHadir
+        );
+
+        // Pengaturan sistem
         $setting = Setting::first();
 
-        // Mengirim semua data ke halaman dashboard
+        // Kirim data ke dashboard
         return view('admin.dashboard', compact(
             'totalPegawai',
             'totalHadir',
