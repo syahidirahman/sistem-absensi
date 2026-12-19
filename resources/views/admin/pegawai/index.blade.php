@@ -178,26 +178,30 @@
                                 <td class="text-center pe-4">
                                     <div class="d-flex justify-content-center gap-1">
                                         <!-- Edit -->
-                                        <a href="{{ route('admin.pegawai.edit', $p->id) }}" class="btn btn-action btn-edit" title="Edit Data">
-                                            <i class="bi bi-pencil-square"></i>
+                                        <a href="{{ route('admin.pegawai.edit', $p->id) }}" class="btn btn-action btn-edit" title="Edit Data" aria-label="Edit {{ $p->name }}">
+                                            <i class="bi bi-pencil-square" aria-hidden="true"></i>
                                         </a>
                                         
                                         <!-- Daftar Wajah -->
-                                        <a href="{{ route('admin.pegawai.face.register', $p->id) }}" class="btn btn-action btn-face" title="Registrasi Wajah">
-                                            <i class="bi bi-camera"></i>
+                                        <a href="{{ route('admin.pegawai.face.register', $p->id) }}" class="btn btn-action btn-face" title="Registrasi Wajah" aria-label="Registrasi wajah {{ $p->name }}">
+                                            <i class="bi bi-camera" aria-hidden="true"></i>
                                         </a>
                                         
                                         <!-- Toggle Aktif/Nonaktif -->
-                                        <a href="{{ route('admin.pegawai.toggle-active', $p->id) }}" class="btn btn-action btn-toggle" title="{{ $p->is_active ? 'Nonaktifkan Akun' : 'Aktifkan Akun' }}">
-                                            <i class="bi bi-arrow-repeat"></i>
-                                        </a>
+                                        <form action="{{ route('admin.pegawai.toggle-active', $p->id) }}" method="POST" class="d-inline">
+                                            @csrf
+                                            @method('PATCH')
+                                            <button type="submit" class="btn btn-action btn-toggle" title="{{ $p->is_active ? 'Nonaktifkan Akun' : 'Aktifkan Akun' }}" aria-label="{{ $p->is_active ? 'Nonaktifkan akun ' . $p->name : 'Aktifkan akun ' . $p->name }}">
+                                                <i class="bi bi-arrow-repeat" aria-hidden="true"></i>
+                                            </button>
+                                        </form>
 
                                         <!-- Hapus -->
                                         @if(auth()->id() !== $p->id)
                                             <form action="{{ route('admin.pegawai.destroy', $p->id) }}" method="POST" class="d-inline" data-confirm="Apakah Anda yakin ingin menghapus akun ini?">
                                                 @csrf @method('DELETE')
-                                                <button type="submit" class="btn btn-action btn-delete" title="Hapus Data">
-                                                    <i class="bi bi-trash3"></i>
+                                                <button type="submit" class="btn btn-action btn-delete" title="Hapus Data" aria-label="Hapus {{ $p->name }}">
+                                                    <i class="bi bi-trash3" aria-hidden="true"></i>
                                                 </button>
                                             </form>
                                         @endif

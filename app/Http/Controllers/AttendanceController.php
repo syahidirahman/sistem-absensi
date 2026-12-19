@@ -3,389 +3,395 @@
 namespace App\Http\Controllers;
 
 use App\Models\Attendance;
-use App\Models\Office;
 use App\Models\FaceEmbedding;
+use App\Models\Office;
 use App\Models\Setting;
+use App\Support\Base64Image;
+use Carbon\Carbon;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Validator;
+use InvalidArgumentException;
 
 class AttendanceController extends Controller
 {
-    private function haversineDistance($lat1, $lon1, $lat2, $lon2)
+    private const DESCRIPTOR_SIZE = 128;
+
+    private const FACE_THRESHOLD = 0.45;
+
+    private const CHECKIN_EARLY_MINUTES = 60;
+
+    private function haversineDistance(float $lat1, float $lon1, float $lat2, float $lon2): float
     {
         $earthRadius = 6371000;
         $dLat = deg2rad($lat2 - $lat1);
         $dLon = deg2rad($lon2 - $lon1);
 
         $a = sin($dLat / 2) * sin($dLat / 2) +
-             cos(deg2rad($lat1)) * cos(deg2rad($lat2)) *
-             sin($dLon / 2) * sin($dLon / 2);
+            cos(deg2rad($lat1)) * cos(deg2rad($lat2)) *
+            sin($dLon / 2) * sin($dLon / 2);
 
         $c = 2 * atan2(sqrt($a), sqrt(1 - $a));
 
         return $earthRadius * $c;
     }
 
-    private function euclideanDistance($a, $b)
+    private function euclideanDistance(array $a, array $b): ?float
     {
-        $sum = 0;
+        if (count($a) !== self::DESCRIPTOR_SIZE || count($b) !== self::DESCRIPTOR_SIZE) {
+            return null;
+        }
 
-        for ($i = 0; $i < count($a); $i++) {
-            $sum += pow($a[$i] - $b[$i], 2);
+        $sum = 0.0;
+
+        for ($i = 0; $i < self::DESCRIPTOR_SIZE; $i++) {
+            if (! is_numeric($a[$i]) || ! is_numeric($b[$i])) {
+                return null;
+            }
+
+            $diff = (float) $a[$i] - (float) $b[$i];
+            $sum += $diff * $diff;
         }
 
         return sqrt($sum);
     }
 
-    private function verifyFaceForLoggedInUser($descriptor)
+    private function authorizedEmployee()
     {
         $user = auth()->user();
 
-        if (!$user) {
-            return null;
+        if (! $user) {
+            return [null, response()->json(['message' => 'Sesi tidak valid. Silakan login kembali.'], 401)];
         }
 
+        if (! $user->isPegawai()) {
+            return [null, response()->json(['message' => 'Akses ditolak. Fitur ini khusus pegawai.'], 403)];
+        }
+
+        if (! $user->is_active) {
+            return [null, response()->json(['message' => 'Akun Anda tidak aktif. Hubungi admin.'], 403)];
+        }
+
+        return [$user, null];
+    }
+
+    private function verifyFaceForUser($user, array $descriptor): bool
+    {
         $faceData = FaceEmbedding::where('user_id', $user->id)->first();
 
-        if (!$faceData || !$faceData->descriptor) {
-            return null;
+        if (! $faceData || ! is_array($faceData->descriptor)) {
+            return false;
         }
 
-        $distance = $this->euclideanDistance(
-            $descriptor,
-            $faceData->descriptor
-        );
+        $distance = $this->euclideanDistance($descriptor, $faceData->descriptor);
 
-        $threshold = 0.45;
+        if ($distance === null) {
+            return false;
+        }
 
         Log::info('Face verification', [
-            'user' => $user->name,
+            'user_id' => $user->id,
             'distance' => $distance,
-            'accepted' => $distance < $threshold ? 'YES' : 'NO'
+            'accepted' => $distance < self::FACE_THRESHOLD ? 'YES' : 'NO',
         ]);
 
-        return ($distance < $threshold) ? $user : null;
+        return $distance < self::FACE_THRESHOLD;
     }
 
     public function checkIn(Request $request)
     {
+        [$user, $errorResponse] = $this->authorizedEmployee();
+        if ($errorResponse) {
+            return $errorResponse;
+        }
+
         $validator = Validator::make($request->all(), [
-            'latitude' => 'required|numeric',
-            'longitude' => 'required|numeric',
-            'descriptor' => 'required|array|size:128',
-            'photo' => 'required|string|starts_with:data:image/jpeg;base64',
+            'latitude' => 'required|numeric|between:-90,90',
+            'longitude' => 'required|numeric|between:-180,180',
+            'descriptor' => 'required|array|size:'.self::DESCRIPTOR_SIZE,
+            'descriptor.*' => 'required|numeric',
+            'photo' => 'required|string|max:3145728',
         ]);
 
         if ($validator->fails()) {
             return response()->json([
-                'errors' => $validator->errors()
+                'message' => 'Data presensi tidak valid.',
+                'errors' => $validator->errors(),
             ], 422);
         }
 
-        $user = $this->verifyFaceForLoggedInUser($request->descriptor);
-
-        if (!$user) {
+        if (! $this->verifyFaceForUser($user, $request->descriptor)) {
             return response()->json([
-                'message' => 'Wajah tidak cocok atau belum terdaftar'
+                'message' => 'Wajah tidak cocok atau belum terdaftar.',
             ], 401);
-        }
-
-        if (!$user->is_active) {
-            return response()->json([
-                'message' => 'Akun tidak aktif'
-            ], 403);
         }
 
         $setting = Setting::first();
         $office = Office::first();
+        $now = now();
+        $today = strtolower($now->format('l'));
 
-        $today = strtolower(now()->format('l'));
+        $wfoDays = $setting?->wfo_days ?? ['monday', 'wednesday', 'thursday'];
 
-        $wfoDays = $setting->wfo_days ?? [
-            'monday',
-            'wednesday',
-            'thursday'
-        ];
-
-        $wfhDays = $setting->wfh_days ?? [
-            'tuesday',
-            'friday'
-        ];
-
-        if (in_array($today, ['saturday', 'sunday'])) {
+        if (in_array($today, ['saturday', 'sunday'], true)) {
             return response()->json([
-                'message' => 'Hari ini adalah hari libur. Anda tidak perlu absen.'
+                'message' => 'Hari ini adalah hari libur. Anda tidak perlu melakukan presensi.',
             ], 403);
         }
 
-        $isWfo = in_array($today, $wfoDays);
+        $isWfo = in_array($today, $wfoDays, true);
 
-        if ($setting && $setting->jam_masuk) {
-            $jamMasuk = \Carbon\Carbon::parse($setting->jam_masuk)->format('H:i:s');
-            $jamPulang = \Carbon\Carbon::parse($setting->jam_pulang)->format('H:i:s');
-            $sekarang = now()->format('H:i:s');
+        if ($setting && $setting->jam_masuk && $setting->jam_pulang) {
+            $jamMasuk = Carbon::parse($now->toDateString().' '.$setting->jam_masuk);
+            $jamBuka = $jamMasuk->copy()->subMinutes(self::CHECKIN_EARLY_MINUTES);
+            $jamPulang = Carbon::parse($now->toDateString().' '.$setting->jam_pulang);
 
-            if ($sekarang < $jamMasuk) {
+            if ($now->lt($jamBuka)) {
                 return response()->json([
-                    'message' => "Belum masuk jam kerja. Presensi mulai pukul " .
-                        \Carbon\Carbon::parse($setting->jam_masuk)->format('H:i') . "."
+                    'message' => 'Belum masuk waktu presensi. Presensi dibuka mulai pukul '.$jamBuka->format('H:i').' WITA.',
                 ], 403);
             }
 
-            if ($sekarang > $jamPulang) {
+            if ($now->gt($jamPulang)) {
                 return response()->json([
-                    'message' => "Jam kerja sudah berakhir pukul " .
-                        \Carbon\Carbon::parse($setting->jam_pulang)->format('H:i') . "."
+                    'message' => 'Jam kerja sudah berakhir pukul '.$jamPulang->format('H:i').' WITA.',
                 ], 403);
             }
         }
 
-        $distance = 0;
-        $radius = 0;
+        $distance = 0.0;
 
         if ($isWfo) {
-            $office_lat = $setting->office_latitude ?? ($office->latitude ?? 0);
-            $office_lng = $setting->office_longitude ?? ($office->longitude ?? 0);
-            $radius = $setting->radius_default ?? ($office->radius ?? 100);
+            $officeLat = (float) ($setting?->office_latitude ?? $office?->latitude ?? 0);
+            $officeLng = (float) ($setting?->office_longitude ?? $office?->longitude ?? 0);
+            $radius = (int) ($setting?->radius_default ?? $office?->radius ?? 100);
 
             $distance = $this->haversineDistance(
-                $request->latitude,
-                $request->longitude,
-                $office_lat,
-                $office_lng
+                (float) $request->latitude,
+                (float) $request->longitude,
+                $officeLat,
+                $officeLng
             );
 
             if ($distance > $radius) {
                 return response()->json([
                     'message' => 'Hari ini jadwal WFO. Anda berada di luar radius kantor.',
                     'distance' => round($distance, 2),
-                    'radius' => $radius
+                    'radius' => $radius,
                 ], 403);
             }
         }
 
-        $dateToday = now()->toDateString();
+        $dateToday = $now->toDateString();
 
         $existing = Attendance::where('user_id', $user->id)
-            ->whereDate('check_in_time', $dateToday)
-            ->first();
+            ->where(function ($q) use ($dateToday) {
+                $q->whereDate('attendance_date', $dateToday)
+                    ->orWhereDate('check_in_time', $dateToday);
+            })
+            ->exists();
 
         if ($existing) {
             return response()->json([
-                'message' => 'Anda sudah check-in hari ini'
+                'message' => 'Anda sudah check-in hari ini.',
             ], 409);
         }
 
-        $attendance = Attendance::create([
-            'user_id' => $user->id,
-            'check_in_time' => now(),
-            'latitude' => $request->latitude,
-            'longitude' => $request->longitude,
-            'face_verified' => true,
-        ]);
+        try {
+            $photoPath = Base64Image::storePublic(
+                $request->photo,
+                'attendance_photos',
+                'checkin_'.$user->id,
+                ['image/jpeg', 'image/png']
+            );
+        } catch (InvalidArgumentException $e) {
+            return response()->json([
+                'message' => $e->getMessage(),
+            ], 422);
+        }
 
-        if ($request->photo) {
-            try {
-                $imageData = base64_decode(
-                    preg_replace(
-                        '#^data:image/\w+;base64,#i',
-                        '',
-                        $request->photo
-                    )
-                );
+        try {
+            $attendance = Attendance::create([
+                'user_id' => $user->id,
+                'attendance_date' => $dateToday,
+                'check_in_time' => $now,
+                'latitude' => $request->latitude,
+                'longitude' => $request->longitude,
+                'face_verified' => true,
+                'photo_in' => $photoPath,
+            ]);
+        } catch (QueryException $e) {
+            Storage::disk('public')->delete($photoPath);
 
-                $filename = 'checkin_' . $user->id . '_' . time() . '.jpg';
-
-                Storage::disk('public')->put(
-                    'attendance_photos/' . $filename,
-                    $imageData
-                );
-
-                $attendance->photo_in = 'attendance_photos/' . $filename;
-                $attendance->save();
-
-            } catch (\Exception $e) {
-                \Log::error('Gagal simpan foto in: ' . $e->getMessage());
+            if (in_array((string) $e->getCode(), ['23000', '23505'], true)) {
+                return response()->json([
+                    'message' => 'Anda sudah check-in hari ini.',
+                ], 409);
             }
+
+            throw $e;
         }
 
         return response()->json([
             'message' => 'Check-in berhasil!',
             'attendance' => $attendance,
-            'distance' => round($distance, 2)
+            'distance' => round($distance, 2),
         ], 201);
     }
 
     public function checkOut(Request $request)
     {
+        [$user, $errorResponse] = $this->authorizedEmployee();
+        if ($errorResponse) {
+            return $errorResponse;
+        }
+
         $validator = Validator::make($request->all(), [
-            'latitude' => 'required|numeric',
-            'longitude' => 'required|numeric',
-            'descriptor' => 'required|array|size:128',
-            'photo' => 'required|string|starts_with:data:image/jpeg;base64',
+            'latitude' => 'required|numeric|between:-90,90',
+            'longitude' => 'required|numeric|between:-180,180',
+            'descriptor' => 'required|array|size:'.self::DESCRIPTOR_SIZE,
+            'descriptor.*' => 'required|numeric',
+            'photo' => 'required|string|max:3145728',
         ]);
 
         if ($validator->fails()) {
             return response()->json([
-                'errors' => $validator->errors()
+                'message' => 'Data presensi tidak valid.',
+                'errors' => $validator->errors(),
             ], 422);
         }
 
-        $user = $this->verifyFaceForLoggedInUser($request->descriptor);
-
-        if (!$user) {
+        if (! $this->verifyFaceForUser($user, $request->descriptor)) {
             return response()->json([
-                'message' => 'Wajah tidak cocok atau belum terdaftar'
+                'message' => 'Wajah tidak cocok atau belum terdaftar.',
             ], 401);
         }
 
-        $dateToday = now()->toDateString();
+        $now = now();
+        $dateToday = $now->toDateString();
 
         $attendance = Attendance::where('user_id', $user->id)
-            ->whereDate('check_in_time', $dateToday)
+            ->where(function ($q) use ($dateToday) {
+                $q->whereDate('attendance_date', $dateToday)
+                    ->orWhereDate('check_in_time', $dateToday);
+            })
             ->first();
 
-        if (!$attendance) {
+        if (! $attendance) {
             return response()->json([
-                'message' => 'Anda belum check-in hari ini'
+                'message' => 'Anda belum check-in hari ini.',
             ], 404);
         }
 
         if ($attendance->check_out_time) {
             return response()->json([
-                'message' => 'Anda sudah check-out'
+                'message' => 'Anda sudah check-out hari ini.',
             ], 409);
         }
 
         $setting = Setting::first();
         $office = Office::first();
 
-        // LOGIKA KOMPENSASI KETERLAMBATAN
         if ($setting && $setting->jam_masuk && $setting->jam_pulang) {
-            $jamMasuk = \Carbon\Carbon::parse($setting->jam_masuk);
-            $toleransi = $setting->toleransi_keterlambatan ?? 0;
+            $selisihTelat = $attendance->lateMinutes($setting);
+            $jamPulangStandar = Carbon::parse($dateToday.' '.$setting->jam_pulang);
+            $jamPulangDisesuaikan = $jamPulangStandar->copy()->addMinutes($selisihTelat);
 
-            $batasTepatWaktu = $jamMasuk->copy()->addMinutes($toleransi);
-
-            $checkInTime = \Carbon\Carbon::parse($attendance->check_in_time);
-            $selisihTelat = 0;
-
-            if ($checkInTime->gt($batasTepatWaktu)) {
-                $selisihTelat = abs(round(
-                    $checkInTime->diffInMinutes($batasTepatWaktu)
-                ));
-            }
-
-            $jamPulangStandar = \Carbon\Carbon::parse($setting->jam_pulang);
-
-            $jamPulangDisesuaikan = $jamPulangStandar->copy()
-                ->addMinutes($selisihTelat);
-
-            // Cek jam pulang yang sudah disesuaikan
-            if (now()->lt($jamPulangDisesuaikan)) {
+            if ($now->lt($jamPulangDisesuaikan)) {
                 $formatJamPulang = $jamPulangDisesuaikan->format('H:i');
 
-                return response()->json([
-                    'message' => "Belum bisa check-out. Anda terlambat {$selisihTelat} menit hari ini, sehingga jam pulang Anda disesuaikan menjadi pukul {$formatJamPulang} WITA."
-                ], 403);
+                $message = $selisihTelat > 0
+                    ? "Belum bisa check-out. Anda terlambat {$selisihTelat} menit hari ini, sehingga jam pulang Anda disesuaikan menjadi pukul {$formatJamPulang} WITA."
+                    : "Belum bisa check-out. Jam pulang kerja pukul {$formatJamPulang} WITA.";
+
+                return response()->json(['message' => $message], 403);
             }
         }
 
-        // VALIDASI RADIUS KANTOR
-        $todayName = strtolower(now()->format('l'));
-
-        $wfoDays = $setting->wfo_days ?? [
-            'monday',
-            'wednesday',
-            'thursday'
-        ];
-
-        $isWfo = in_array($todayName, $wfoDays);
+        $todayName = strtolower($now->format('l'));
+        $wfoDays = $setting?->wfo_days ?? ['monday', 'wednesday', 'thursday'];
+        $isWfo = in_array($todayName, $wfoDays, true);
 
         if ($isWfo) {
-            $office_lat = $setting->office_latitude ?? ($office->latitude ?? 0);
-            $office_lng = $setting->office_longitude ?? ($office->longitude ?? 0);
-            $radius = $setting->radius_default ?? ($office->radius ?? 100);
+            $officeLat = (float) ($setting?->office_latitude ?? $office?->latitude ?? 0);
+            $officeLng = (float) ($setting?->office_longitude ?? $office?->longitude ?? 0);
+            $radius = (int) ($setting?->radius_default ?? $office?->radius ?? 100);
 
             $distance = $this->haversineDistance(
-                $request->latitude,
-                $request->longitude,
-                $office_lat,
-                $office_lng
+                (float) $request->latitude,
+                (float) $request->longitude,
+                $officeLat,
+                $officeLng
             );
 
             if ($distance > $radius) {
                 return response()->json([
-                    'message' => 'Hari ini jadwal WFO. Anda di luar radius untuk check-out.',
+                    'message' => 'Hari ini jadwal WFO. Anda di luar radius kantor untuk check-out.',
                     'distance' => round($distance, 2),
-                    'radius' => $radius
+                    'radius' => $radius,
                 ], 403);
             }
         }
 
-        // SIMPAN CHECK-OUT
-        $attendance->check_out_time = now();
-        $attendance->save();
+        try {
+            $photoPath = Base64Image::storePublic(
+                $request->photo,
+                'attendance_photos',
+                'checkout_'.$user->id,
+                ['image/jpeg', 'image/png']
+            );
+        } catch (InvalidArgumentException $e) {
+            return response()->json([
+                'message' => $e->getMessage(),
+            ], 422);
+        }
 
-        // SIMPAN FOTO CHECK-OUT
-        if ($request->photo) {
-            try {
-                $imageData = base64_decode(
-                    preg_replace(
-                        '#^data:image/\w+;base64,#i',
-                        '',
-                        $request->photo
-                    )
-                );
-
-                $filename = 'checkout_' . $user->id . '_' . time() . '.jpg';
-
-                Storage::disk('public')->put(
-                    'attendance_photos/' . $filename,
-                    $imageData
-                );
-
-                $attendance->photo_out = 'attendance_photos/' . $filename;
-                $attendance->save();
-
-            } catch (\Exception $e) {
-                \Log::error('Gagal simpan foto out: ' . $e->getMessage());
-            }
+        try {
+            $attendance->check_out_time = $now;
+            $attendance->photo_out = $photoPath;
+            $attendance->save();
+        } catch (\Throwable $e) {
+            Storage::disk('public')->delete($photoPath);
+            throw $e;
         }
 
         return response()->json([
             'message' => 'Check-out berhasil!',
-            'attendance' => $attendance
+            'attendance' => $attendance,
         ]);
     }
 
     public function verify(Request $request)
     {
+        [$user, $errorResponse] = $this->authorizedEmployee();
+        if ($errorResponse) {
+            return $errorResponse;
+        }
+
         $validator = Validator::make($request->all(), [
-            'descriptor' => 'required|array',
+            'descriptor' => 'required|array|size:'.self::DESCRIPTOR_SIZE,
+            'descriptor.*' => 'required|numeric',
         ]);
 
         if ($validator->fails()) {
             return response()->json([
                 'valid' => false,
-                'message' => 'Data tidak lengkap'
+                'message' => 'Data wajah tidak valid.',
             ], 422);
         }
 
-        $user = $this->verifyFaceForLoggedInUser($request->descriptor);
-
-        if ($user) {
+        if ($this->verifyFaceForUser($user, $request->descriptor)) {
             return response()->json([
                 'valid' => true,
-                'user' => $user->name
+                'user' => $user->name,
             ]);
         }
 
         return response()->json([
             'valid' => false,
-            'message' => 'Wajah tidak cocok'
+            'message' => 'Wajah tidak cocok atau belum terdaftar.',
         ], 401);
     }
 }

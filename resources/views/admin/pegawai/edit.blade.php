@@ -1,4 +1,3 @@
-
 @extends('layouts.admin')
 
 @section('title', 'Edit Pegawai')
@@ -281,7 +280,7 @@
                                     for="is_active"
                                     style="font-size: 14px; margin-top: 2px;"
                                 >
-                                    Akun Aktif (Pegawai dapat login dan absen)
+                                    Akun Aktif (Pegawai dapat login dan presensi)
                                 </label>
 
                             </div>

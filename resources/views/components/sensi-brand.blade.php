@@ -1,5 +1,4 @@
-﻿
-<style>
+﻿<style>
     .sensi-floating-brand {
         position: fixed;
         right: 20px;
@@ -76,11 +75,11 @@
 
 <div
     class="sensi-floating-brand"
-    data-tooltip="SENSI — Sistem Presensi"
-    title="SENSI — Sistem Presensi"
-    aria-label="SENSI — Sistem Presensi"
+    data-tooltip="SENSI - Sistem Presensi"
+    title="SENSI - Sistem Presensi"
+    aria-label="SENSI - Sistem Presensi"
     role="img"
     tabindex="0"
 >
-    <img src="{{ asset('images/sensi-logo.svg') }}" alt="Logo SENSI">
+    <img src="{{ asset('images/sensi-logo.svg') }}" alt="Logo SENSI" width="46" height="46">
 </div>

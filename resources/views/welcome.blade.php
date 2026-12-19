@@ -463,6 +463,8 @@
 
             font-family: 'Montserrat', sans-serif;
 
+            text-decoration: none;
+
             cursor: pointer;
 
             transition:
@@ -1094,60 +1096,7 @@
     }
 }
 
-/* Logo floating */
-.logo-container img {
-    animation: logoFloat 4s ease-in-out infinite;
-}
-
-@keyframes logoFloat {
-    0%, 100% {
-        transform: translateY(0);
-    }
-    50% {
-        transform: translateY(-7px);
-    }
-}
-
-/* Animated decorative background */
-.decoration-left {
-    animation: decorationLeft 12s ease-in-out infinite alternate;
-}
-
-.decoration-right {
-    animation: decorationRight 15s ease-in-out infinite alternate;
-}
-
-@keyframes decorationLeft {
-    from {
-        translate: 0 0;
-    }
-    to {
-        translate: 25px -15px;
-    }
-}
-
-@keyframes decorationRight {
-    from {
-        translate: 0 0;
-    }
-    to {
-        translate: -25px 12px;
-    }
-}
-
-/* Background symbol */
-.background-symbol {
-    animation: symbolFloat 18s ease-in-out infinite alternate;
-}
-
-@keyframes symbolFloat {
-    from {
-        transform: translateY(-10px) rotate(-5deg);
-    }
-    to {
-        transform: translateY(15px) rotate(5deg);
-    }
-}
+/* Animasi masuk halus (tanpa animasi loop berulang > 5 detik) */
 
 /* Gold line entrance */
 .gold-line {
@@ -1309,6 +1258,8 @@
             src="{{ asset('images/logo-bawaslu.png') }}"
             alt="Logo Bawaslu"
             class="brand-logo"
+            width="65"
+            height="65"
         >
 
         <div class="brand-text">
@@ -1345,6 +1296,9 @@
                 <img
                     src="{{ asset('images/logo-bawaslu.png') }}"
                     alt="Logo Bawaslu"
+                    width="92"
+                    height="92"
+                    fetchpriority="high"
                 >
 
             </div>
@@ -1387,13 +1341,12 @@
 
                 <!-- LOGIN ADMIN -->
 
-                <button
-                    type="button"
+                <a
+                    href="{{ url('/login') }}"
                     class="login-button admin-button"
-                    onclick="window.location.href='{{ url('/login') }}'"
                 >
 
-                    <div class="button-icon">
+                    <div class="button-icon" aria-hidden="true">
                         🔐
                     </div>
 
@@ -1411,22 +1364,21 @@
                     </div>
 
 
-                    <div class="arrow">
+                    <div class="arrow" aria-hidden="true">
                         →
                     </div>
 
-                </button>
+                </a>
 
 
                 <!-- LOGIN PEGAWAI -->
 
-                <button
-                    type="button"
+                <a
+                    href="{{ url('/pegawai/login') }}"
                     class="login-button employee-button"
-                    onclick="window.location.href='{{ url('/pegawai/login') }}'"
                 >
 
-                    <div class="button-icon">
+                    <div class="button-icon" aria-hidden="true">
                         👤
                     </div>
 
@@ -1444,11 +1396,11 @@
                     </div>
 
 
-                    <div class="arrow">
+                    <div class="arrow" aria-hidden="true">
                         →
                     </div>
 
-                </button>
+                </a>
 
 
             </div>

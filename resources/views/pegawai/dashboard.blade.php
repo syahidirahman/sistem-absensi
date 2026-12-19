@@ -87,9 +87,9 @@
     @if($isLibur)
         <i class="bi bi-calendar-x fs-5 me-2"></i> <strong>Hari Libur</strong> - Selamat beristirahat!
     @elseif($isWfo)
-        <i class="bi bi-building fs-5 me-2"></i> <strong>Jadwal Hari Ini: WFO (Work From Office)</strong> - Wajib absen di kantor.
+        <i class="bi bi-building fs-5 me-2"></i> <strong>Jadwal Hari Ini: WFO (Work From Office)</strong> - Wajib presensi di kantor.
     @elseif($isWfh)
-        <i class="bi bi-house-door fs-5 me-2"></i> <strong>Jadwal Hari Ini: WFH (Work From Home)</strong> - Bisa absen dari rumah.
+        <i class="bi bi-house-door fs-5 me-2"></i> <strong>Jadwal Hari Ini: WFH (Work From Home)</strong> - Bisa presensi dari rumah.
     @endif
 </div>
 
@@ -112,17 +112,17 @@
                         <button class="btn btn-light text-muted fw-bold" disabled>
                             <i class="bi bi-calendar-x me-1"></i> Hari Libur
                         </button>
-                    @elseif(($status ?? 'Belum absen') == 'Belum absen')
+                    @elseif(($status ?? 'Belum presensi') == 'Belum presensi')
                         <a href="{{ route('pegawai.absensi.index') }}" class="btn btn-bawaslu-masuk">
-                            <i class="bi bi-camera-fill me-2"></i> presensi Masuk
+                            <i class="bi bi-camera-fill me-2"></i> Presensi Masuk
                         </a>
                     @elseif(($status ?? '') == 'Sudah Check-In, belum Check-Out')
                         <a href="{{ route('pegawai.absensi.index') }}" class="btn btn-bawaslu-pulang">
-                            <i class="bi bi-box-arrow-right me-2"></i> presensi Pulang
+                            <i class="bi bi-box-arrow-right me-2"></i> Presensi Pulang
                         </a>
                     @else
                         <button class="btn btn-light text-muted fw-bold" disabled>
-                            <i class="bi bi-check-circle-fill text-success me-1"></i> presensi Hari Ini Selesai
+                            <i class="bi bi-check-circle-fill text-success me-1"></i> Presensi Hari Ini Selesai
                         </button>
                     @endif
                 </div>
@@ -144,7 +144,7 @@
                         <div>
                             <span class="text-muted small text-uppercase font-weight-bold">Status Kehadiran Hari Ini</span>
                             <h5 class="mb-0 fw-bold text-dark mt-1">
-                                {{ $isLibur ? 'Libur (Tidak ada presensi)' : ($status ?? 'Belum absen') }}
+                                {{ $isLibur ? 'Libur (Tidak ada presensi)' : ($status ?? 'Belum presensi') }}
                             </h5>
                         </div>
                     </div>
@@ -167,7 +167,7 @@
             <!-- HEADER TABEL DENGAN FORM FILTER & TOMBOL CEPAT -->
             <div class="card-header card-bawaslu-header d-flex justify-content-between align-items-center flex-wrap gap-3">
                 <h5 class="mb-0 fw-bold text-dark">
-                    <i class="bi bi-journal-check me-2" style="color: var(--bawaslu-orange);"></i>Riwayat presensi
+                    <i class="bi bi-journal-check me-2" style="color: var(--bawaslu-orange);"></i>Riwayat Presensi
                 </h5>
                 
                 <div class="d-flex align-items-center gap-2 flex-wrap">
@@ -222,12 +222,12 @@
                                 </td>
                                 
                                 @if(isset($h['is_today']) && $h['is_today'])
-                                    <!-- TAMPILAN HARI INI TAPI BELUM ABSEN -->
+                                    <!-- TAMPILAN HARI INI TAPI BELUM PRESENSI -->
                                     <td><span class="text-muted">-</span></td>
                                     <td><span class="text-muted">-</span></td>
                                     <td class="text-center">
                                         <span class="badge bg-secondary" style="border-radius:20px; padding:6px 14px;">
-                                            Belum Absen
+                                            Belum Presensi
                                         </span>
                                     </td>
                                     <td class="text-center">
@@ -248,7 +248,7 @@
                                         </span>
                                     </td>
                                 @else
-                                    <!-- TAMPILAN JIKA ADA DATA ABSEN -->
+                                    <!-- TAMPILAN JIKA ADA DATA PRESENSI -->
                                     @php $a = $h['attendance']; @endphp
                                     <td>
                                         <span class="badge bg-light text-dark border">
@@ -278,29 +278,13 @@
                                         @endif
                                     </td>
                                     <td class="text-center">
-                                        {{-- LOGIKA PERHITUNGAN TERLAMBAT (JAM & MENIT) --}}
                                         @if($a->check_in_time && $setting && $setting->jam_masuk)
-                                            @php
-                                                $jamMasuk = \Carbon\Carbon::parse($setting->jam_masuk);
-                                                $toleransi = $setting->toleransi_keterlambatan ?? 0;
-                                                $batasTepatWaktu = $jamMasuk->copy()->addMinutes($toleransi);
-                                                
-                                                if ($a->check_in_time->gt($batasTepatWaktu)) {
-                                                    $selisih = abs(round($a->check_in_time->diffInMinutes($batasTepatWaktu)));
-                                                    
-                                                    if ($selisih >= 60) {
-                                                        $jam = floor($selisih / 60);
-                                                        $menit = $selisih % 60;
-                                                        $formatTelat = $jam . ' Jam ' . ($menit > 0 ? $menit . ' Menit' : '');
-                                                    } else {
-                                                        $formatTelat = $selisih . ' Menit';
-                                                    }
-                                                    
-                                                    echo '<span class="badge bg-danger" style="border-radius:20px; padding:6px 14px;">Terlambat ' . $formatTelat . '</span>';
-                                                } else {
-                                                    echo '<span class="badge bg-success" style="border-radius:20px; padding:6px 14px;">Tepat Waktu</span>';
-                                                }
-                                            @endphp
+                                            @php $formatTelat = $a->formattedLateDuration($setting); @endphp
+                                            @if($formatTelat)
+                                                <span class="badge bg-danger" style="border-radius:20px; padding:6px 14px;">Terlambat {{ $formatTelat }}</span>
+                                            @else
+                                                <span class="badge bg-success" style="border-radius:20px; padding:6px 14px;">Tepat Waktu</span>
+                                            @endif
                                         @else
                                             -
                                         @endif

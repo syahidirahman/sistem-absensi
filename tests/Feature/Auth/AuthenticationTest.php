@@ -10,43 +10,107 @@ class AuthenticationTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_login_screen_can_be_rendered(): void
+    public function test_admin_login_screen_can_be_rendered(): void
     {
-        $response = $this->get('/login');
-
-        $response->assertStatus(200);
+        $this->get('/login')->assertOk();
     }
 
-    public function test_users_can_authenticate_using_the_login_screen(): void
+    public function test_pegawai_login_screen_can_be_rendered(): void
     {
-        $user = User::factory()->create();
+        $this->get('/pegawai/login')->assertOk();
+    }
+
+    public function test_register_redirects_to_login(): void
+    {
+        $this->get('/register')->assertRedirect('/login');
+    }
+
+    public function test_admin_can_authenticate_and_reach_dashboard(): void
+    {
+        $admin = User::factory()->create([
+            'role' => 'admin',
+            'is_active' => true,
+        ]);
 
         $response = $this->post('/login', [
-            'email' => $user->email,
+            'email' => $admin->email,
             'password' => 'password',
         ]);
 
-        $this->assertAuthenticated();
-        $response->assertRedirect(route('dashboard', absolute: false));
+        $this->assertAuthenticatedAs($admin);
+        $response->assertRedirect('/admin/dashboard');
     }
 
-    public function test_users_can_not_authenticate_with_invalid_password(): void
+    public function test_inactive_admin_cannot_authenticate(): void
     {
-        $user = User::factory()->create();
+        $admin = User::factory()->create([
+            'role' => 'admin',
+            'is_active' => false,
+        ]);
 
-        $this->post('/login', [
-            'email' => $user->email,
-            'password' => 'wrong-password',
+        $response = $this->post('/login', [
+            'email' => $admin->email,
+            'password' => 'password',
         ]);
 
         $this->assertGuest();
+        $response->assertRedirect('/login');
+        $response->assertSessionHasErrors('email');
+    }
+
+    public function test_pegawai_cannot_authenticate_via_admin_login(): void
+    {
+        $pegawai = User::factory()->create([
+            'role' => 'pegawai',
+            'nip' => '19900101001',
+            'is_active' => true,
+        ]);
+
+        $response = $this->post('/login', [
+            'email' => $pegawai->email,
+            'password' => 'password',
+        ]);
+
+        $this->assertGuest();
+        $response->assertRedirect('/login');
+    }
+
+    public function test_pegawai_can_authenticate_via_nip(): void
+    {
+        $pegawai = User::factory()->create([
+            'role' => 'pegawai',
+            'nip' => '19900101002',
+            'is_active' => true,
+        ]);
+
+        $response = $this->post('/pegawai/login', [
+            'nip' => '19900101002',
+            'password' => 'password',
+        ]);
+
+        $this->assertAuthenticatedAs($pegawai);
+        $response->assertRedirect(route('pegawai.dashboard'));
+    }
+
+    public function test_deactivated_pegawai_is_blocked_by_role_middleware(): void
+    {
+        $pegawai = User::factory()->create([
+            'role' => 'pegawai',
+            'nip' => '19900101003',
+            'is_active' => false,
+        ]);
+
+        $response = $this->actingAs($pegawai)->get('/pegawai/dashboard');
+
+        $this->assertGuest();
+        $response->assertRedirect('/pegawai/login');
     }
 
     public function test_users_can_logout(): void
     {
-        $user = User::factory()->create();
+        $admin = User::factory()->create(['role' => 'admin']);
 
-        $response = $this->actingAs($user)->post('/logout');
+        $response = $this->actingAs($admin)->post('/logout');
 
         $this->assertGuest();
         $response->assertRedirect('/');

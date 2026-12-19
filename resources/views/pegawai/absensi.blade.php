@@ -100,7 +100,7 @@
                             <a href="{{ route('pegawai.dashboard') }}" class="btn btn-secondary mt-3">Kembali ke Dashboard</a>
                         </div>
                     @else
-                        <!-- TAMPILAN KAMERA DAN TOMBOL ABSEN -->
+                        <!-- TAMPILAN KAMERA DAN TOMBOL PRESENSI -->
 
                         <!-- Kamera -->
                         <div class="video-container mb-4">
@@ -151,7 +151,10 @@ let isProcessing = false;
 let isCheckedIn = {{ $isCheckedIn ? 'true' : 'false' }};
 let isCheckedOut = {{ $isCheckedOut ? 'true' : 'false' }};
 
-const token = '{{ auth()->user()->createToken("web-token")->plainTextToken }}';
+const csrfToken = '{{ csrf_token() }}';
+const VERIFY_URL = '{{ route("pegawai.absensi.verify") }}';
+const CHECKIN_URL = '{{ route("pegawai.absensi.check-in") }}';
+const CHECKOUT_URL = '{{ route("pegawai.absensi.check-out") }}';
 
 // Pengaturan deteksi gerakan kepala
 const CALIBRATION_SAMPLES = 20;
@@ -442,31 +445,28 @@ async function startCamera() {
 // ==========================================
 
 async function loadModels() {
+    const modelSources = [
+        '{{ asset("models") }}',
+        'https://raw.githubusercontent.com/justadudewhohacks/face-api.js/master/weights'
+    ];
 
-    const MODEL_URL =
-        'https://raw.githubusercontent.com/justadudewhohacks/face-api.js/master/weights/';
-
-    try {
-
-        await faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL);
-
-        await faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL);
-
-        await faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL);
-
-        return true;
-
-    } catch (err) {
-
-        console.error('Gagal memuat model:', err);
-
-        updateStatus(
-            'Gagal memuat model deteksi wajah.',
-            'error'
-        );
-
-        return false;
+    for (const modelUrl of modelSources) {
+        try {
+            await faceapi.nets.tinyFaceDetector.loadFromUri(modelUrl);
+            await faceapi.nets.faceLandmark68Net.loadFromUri(modelUrl);
+            await faceapi.nets.faceRecognitionNet.loadFromUri(modelUrl);
+            return true;
+        } catch (err) {
+            console.warn('Gagal memuat model dari ' + modelUrl, err);
+        }
     }
+
+    updateStatus(
+        'Gagal memuat model deteksi wajah.',
+        'error'
+    );
+
+    return false;
 }
 
 // ==========================================
@@ -622,13 +622,14 @@ async function autoVerify() {
 
     try {
 
-        const response = await fetch('/api/attendance/verify', {
+        const response = await fetch(VERIFY_URL, {
             method: 'POST',
+            credentials: 'same-origin',
 
             headers: {
                 'Content-Type': 'application/json',
                 'Accept': 'application/json',
-                'Authorization': 'Bearer ' + token
+                'X-CSRF-TOKEN': csrfToken
             },
 
             body: JSON.stringify({
@@ -762,18 +763,19 @@ async function sendAttendance(action) {
     );
 
     const url = action === 'in'
-        ? '/api/attendance/check-in'
-        : '/api/attendance/check-out';
+        ? CHECKIN_URL
+        : CHECKOUT_URL;
 
     try {
 
         const response = await fetch(url, {
             method: 'POST',
+            credentials: 'same-origin',
 
             headers: {
                 'Content-Type': 'application/json',
                 'Accept': 'application/json',
-                'Authorization': 'Bearer ' + token
+                'X-CSRF-TOKEN': csrfToken
             },
 
             body: JSON.stringify({

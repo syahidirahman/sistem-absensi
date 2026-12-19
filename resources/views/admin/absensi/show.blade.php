@@ -63,7 +63,7 @@
                                 <tr>
                                     <th class="text-muted">Koordinat GPS</th>
                                     <td>
-                                        <a href="https://maps.google.com/?q={{ $attendance->latitude }},{{ $attendance->longitude }}" target="_blank" class="text-decoration-none">
+                                        <a href="https://maps.google.com/?q={{ $attendance->latitude }},{{ $attendance->longitude }}" target="_blank" rel="noopener" class="text-decoration-none">
                                             <i class="bi bi-geo-alt-fill text-danger me-1"></i> 
                                             {{ $attendance->latitude }}, {{ $attendance->longitude }}
                                         </a>
@@ -82,10 +82,12 @@
                             <div class="col-6">
                                 <div class="text-muted mb-1" style="font-size: 12px;">Check-In</div>
                                 @if($attendance->photo_in)
-                                    <img src="{{ asset('storage/' . $attendance->photo_in) }}" 
-                                         class="img-fluid border rounded" 
-                                         style="width: 100%; height: 150px; object-fit: cover; cursor: pointer;"
-                                         onclick="window.open(this.src)">
+                                    <a href="{{ asset('storage/' . $attendance->photo_in) }}" target="_blank" rel="noopener" aria-label="Buka foto check-in ukuran penuh">
+                                        <img src="{{ asset('storage/' . $attendance->photo_in) }}" 
+                                             alt="Foto check-in {{ $attendance->user->name ?? '' }}"
+                                             class="img-fluid border rounded" 
+                                             style="width: 100%; height: 150px; object-fit: cover;">
+                                    </a>
                                 @else
                                     <div class="border rounded d-flex align-items-center justify-content-center text-muted bg-light" style="height: 150px; font-size: 12px;">
                                         Tidak ada foto
@@ -97,10 +99,12 @@
                             <div class="col-6">
                                 <div class="text-muted mb-1" style="font-size: 12px;">Check-Out</div>
                                 @if($attendance->photo_out)
-                                    <img src="{{ asset('storage/' . $attendance->photo_out) }}" 
-                                         class="img-fluid border rounded" 
-                                         style="width: 100%; height: 150px; object-fit: cover; cursor: pointer;"
-                                         onclick="window.open(this.src)">
+                                    <a href="{{ asset('storage/' . $attendance->photo_out) }}" target="_blank" rel="noopener" aria-label="Buka foto check-out ukuran penuh">
+                                        <img src="{{ asset('storage/' . $attendance->photo_out) }}" 
+                                             alt="Foto check-out {{ $attendance->user->name ?? '' }}"
+                                             class="img-fluid border rounded" 
+                                             style="width: 100%; height: 150px; object-fit: cover;">
+                                    </a>
                                 @else
                                     <div class="border rounded d-flex align-items-center justify-content-center text-muted bg-light" style="height: 150px; font-size: 12px;">
                                         Tidak ada foto

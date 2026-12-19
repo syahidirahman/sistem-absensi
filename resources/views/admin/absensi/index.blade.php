@@ -169,6 +169,7 @@
                         <th class="text-center">Foto Out</th>
                         <th>Status</th>
                         <th>Keterangan</th>
+                        <th class="text-center">Aksi</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -186,7 +187,9 @@
                         </td>
                         <td class="text-center">
                             @if($a->photo_in)
-                                <img src="{{ asset('storage/' . $a->photo_in) }}" class="photo-thumb" onclick="window.open(this.src)">
+                                <a href="{{ asset('storage/' . $a->photo_in) }}" target="_blank" rel="noopener" aria-label="Lihat foto check-in {{ $a->user->name ?? '' }}">
+                                    <img src="{{ asset('storage/' . $a->photo_in) }}" alt="Foto check-in {{ $a->user->name ?? '' }}" class="photo-thumb" width="40" height="40">
+                                </a>
                             @else
                                 <span class="text-muted">-</span>
                             @endif
@@ -200,7 +203,9 @@
                         </td>
                         <td class="text-center">
                             @if($a->photo_out)
-                                <img src="{{ asset('storage/' . $a->photo_out) }}" class="photo-thumb" onclick="window.open(this.src)">
+                                <a href="{{ asset('storage/' . $a->photo_out) }}" target="_blank" rel="noopener" aria-label="Lihat foto check-out {{ $a->user->name ?? '' }}">
+                                    <img src="{{ asset('storage/' . $a->photo_out) }}" alt="Foto check-out {{ $a->user->name ?? '' }}" class="photo-thumb" width="40" height="40">
+                                </a>
                             @else
                                 <span class="text-muted">-</span>
                             @endif
@@ -216,37 +221,25 @@
                         </td>
                         <td>
                             @if($a->check_in_time && $setting && $setting->jam_masuk)
-    @php
-        $jamMasuk = \Carbon\Carbon::parse($setting->jam_masuk);
-        $toleransi = $setting->toleransi_keterlambatan ?? 0;
-        $batasTepatWaktu = $jamMasuk->copy()->addMinutes($toleransi);
-        
-        if ($a->check_in_time->gt($batasTepatWaktu)) {
-            $selisih = abs(round($a->check_in_time->diffInMinutes($batasTepatWaktu)));
-            
-            // Format Jam & Menit
-            $formatTelat = '';
-            if ($selisih >= 60) {
-                $jam = floor($selisih / 60);
-                $menit = $selisih % 60;
-                $formatTelat = $jam . ' Jam ' . ($menit > 0 ? $menit . ' Menit' : '');
-            } else {
-                $formatTelat = $selisih . ' Menit';
-            }
-            
-            echo '<span class="badge badge-soft-danger">Terlambat ' . $formatTelat . '</span>';
-        } else {
-            echo '<span class="badge badge-soft-success">Tepat Waktu</span>';
-        }
-    @endphp
-@else
-    -
-@endif
+                                @php $formatTelat = $a->formattedLateDuration($setting); @endphp
+                                @if($formatTelat)
+                                    <span class="badge badge-soft-danger">Terlambat {{ $formatTelat }}</span>
+                                @else
+                                    <span class="badge badge-soft-success">Tepat Waktu</span>
+                                @endif
+                            @else
+                                -
+                            @endif
+                        </td>
+                        <td class="text-center">
+                            <a href="{{ route('admin.absensi.show', $a->id) }}" class="btn btn-sm btn-outline-secondary" aria-label="Lihat detail presensi {{ $a->user->name ?? '' }}">
+                                <i class="bi bi-eye me-1"></i> Detail
+                            </a>
                         </td>
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="9" class="text-center py-5 text-muted">
+                        <td colspan="10" class="text-center py-5 text-muted">
                             <i class="bi bi-inbox fs-2 d-block mb-2"></i> Tidak ada data Presensi pada periode ini.
                         </td>
                     </tr>

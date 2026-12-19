@@ -12,9 +12,10 @@ class PegawaiController extends Controller
 {
     public function index()
     {
-        $pegawai = User::where('role', '!=', 'admin') // atau tampilkan semua, sesuaikan
-                        ->orderBy('created_at', 'desc')
-                        ->get();
+        $pegawai = User::where('role', '!=', 'admin')
+            ->orderBy('created_at', 'desc')
+            ->get();
+
         return view('admin.pegawai.index', compact('pegawai'));
     }
 
@@ -39,8 +40,7 @@ class PegawaiController extends Controller
         $data['is_active'] = true;
 
         if ($request->hasFile('foto_profil')) {
-            $path = $request->file('foto_profil')->store('profile_photos', 'public');
-            $data['foto_profil'] = $path;
+            $data['foto_profil'] = $request->file('foto_profil')->store('profile_photos', 'public');
         }
 
         User::create($data);
@@ -50,7 +50,8 @@ class PegawaiController extends Controller
 
     public function edit($id)
     {
-        $pegawai = User::findOrFail($id); // atau User::where('role', 'pegawai')->findOrFail($id)
+        $pegawai = User::findOrFail($id);
+
         return view('admin.pegawai.edit', compact('pegawai'));
     }
 
@@ -60,8 +61,8 @@ class PegawaiController extends Controller
 
         $request->validate([
             'name' => 'required|string|max:255',
-            'nip' => 'required|string|unique:users,nip,' . $id,
-            'email' => 'required|email|unique:users,email,' . $id,
+            'nip' => 'required|string|unique:users,nip,'.$id,
+            'email' => 'required|email|unique:users,email,'.$id,
             'role' => 'required|in:admin,pegawai',
             'password' => 'nullable|string|min:8',
             'foto_profil' => 'nullable|image|max:2048',
@@ -69,7 +70,7 @@ class PegawaiController extends Controller
         ]);
 
         $data = $request->only(['name', 'nip', 'email', 'role', 'is_active']);
-        
+
         if ($request->filled('password')) {
             $data['password'] = Hash::make($request->password);
         }
@@ -78,8 +79,7 @@ class PegawaiController extends Controller
             if ($user->foto_profil) {
                 Storage::disk('public')->delete($user->foto_profil);
             }
-            $path = $request->file('foto_profil')->store('profile_photos', 'public');
-            $data['foto_profil'] = $path;
+            $data['foto_profil'] = $request->file('foto_profil')->store('profile_photos', 'public');
         }
 
         $user->update($data);
@@ -89,23 +89,39 @@ class PegawaiController extends Controller
 
     public function destroy($id)
     {
-        $user = User::findOrFail($id);
-        // Cegah menghapus diri sendiri
+        $user = User::with(['faceEmbedding', 'attendances'])->findOrFail($id);
+
         if ($user->id === auth()->id()) {
             return redirect()->back()->with('error', 'Anda tidak bisa menghapus akun sendiri.');
         }
+
+        $filesToDelete = array_filter([
+            $user->foto_profil,
+            $user->faceEmbedding?->photo_path,
+            ...$user->attendances->pluck('photo_in')->all(),
+            ...$user->attendances->pluck('photo_out')->all(),
+        ]);
+
         $user->delete();
+
+        if (! empty($filesToDelete)) {
+            Storage::disk('public')->delete($filesToDelete);
+        }
+
         return redirect()->route('admin.pegawai.index')->with('success', 'Akun berhasil dihapus.');
     }
 
     public function toggleActive($id)
     {
         $user = User::findOrFail($id);
+
         if ($user->id === auth()->id()) {
             return redirect()->back()->with('error', 'Anda tidak bisa menonaktifkan akun sendiri.');
         }
-        $user->is_active = !$user->is_active;
+
+        $user->is_active = ! $user->is_active;
         $user->save();
+
         return redirect()->route('admin.pegawai.index')->with('success', 'Status akun berhasil diubah.');
     }
 }

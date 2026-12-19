@@ -3,10 +3,11 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Support\Base64Image;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
+use InvalidArgumentException;
 
 class ProfileController extends Controller
 {
@@ -21,7 +22,7 @@ class ProfileController extends Controller
 
         $request->validate([
             'name' => 'required|string|max:255',
-            'email' => 'required|email|unique:users,email,' . $user->id,
+            'email' => 'required|email|unique:users,email,'.$user->id,
             'foto_profil_crop' => 'nullable|string|max:3145728',
             'password' => 'nullable|string|min:8|confirmed',
         ]);
@@ -29,61 +30,16 @@ class ProfileController extends Controller
         $newPhotoPath = null;
 
         if ($request->filled('foto_profil_crop')) {
-            $imageData = $request->input('foto_profil_crop');
-
-            if (!preg_match('/^data:image\/png;base64,/', $imageData)) {
+            try {
+                $newPhotoPath = Base64Image::storePublic(
+                    $request->input('foto_profil_crop'),
+                    'profile_photos',
+                    'profile_'.$user->id,
+                    ['image/png']
+                );
+            } catch (InvalidArgumentException $e) {
                 return back()
-                    ->withErrors([
-                        'foto_profil_crop' => 'Format foto tidak valid.'
-                    ])
-                    ->withInput();
-            }
-
-            $base64 = substr(
-                $imageData,
-                strpos($imageData, ',') + 1
-            );
-
-            $decodedImage = base64_decode($base64, true);
-
-            if (
-                $decodedImage === false ||
-                strlen($decodedImage) > 2 * 1024 * 1024
-            ) {
-                return back()
-                    ->withErrors([
-                        'foto_profil_crop' => 'Ukuran foto hasil crop maksimal 2 MB.'
-                    ])
-                    ->withInput();
-            }
-
-            $imageInfo = getimagesizefromstring($decodedImage);
-
-            if (
-                $imageInfo === false ||
-                ($imageInfo['mime'] ?? '') !== 'image/png'
-            ) {
-                return back()
-                    ->withErrors([
-                        'foto_profil_crop' => 'File hasil crop bukan gambar PNG yang valid.'
-                    ])
-                    ->withInput();
-            }
-
-            $newPhotoPath = 'profile_photos/profile_'
-                . $user->id . '_'
-                . Str::uuid() . '.png';
-
-            $stored = Storage::disk('public')->put(
-                $newPhotoPath,
-                $decodedImage
-            );
-
-            if (!$stored) {
-                return back()
-                    ->withErrors([
-                        'foto_profil_crop' => 'Foto gagal disimpan. Silakan coba kembali.'
-                    ])
+                    ->withErrors(['foto_profil_crop' => $e->getMessage()])
                     ->withInput();
             }
         }

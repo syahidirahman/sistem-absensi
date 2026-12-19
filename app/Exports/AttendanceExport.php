@@ -3,27 +3,33 @@
 namespace App\Exports;
 
 use App\Models\Attendance;
+use App\Models\Setting;
+use Illuminate\Database\Eloquent\Builder;
 use Maatwebsite\Excel\Concerns\FromQuery;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
 use Maatwebsite\Excel\Concerns\WithStyles;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
-use Illuminate\Database\Eloquent\Builder;
 
 class AttendanceExport implements FromQuery, WithHeadings, WithMapping, WithStyles
 {
     protected $request;
 
+    protected ?Setting $setting;
+
+    protected int $counter = 0;
+
     public function __construct($request)
     {
         $this->request = $request;
+        $this->setting = Setting::first();
     }
 
     public function query(): Builder
     {
         $query = Attendance::with('user')
-                           ->whereDate('check_in_time', '>=', $this->request->tanggal_mulai)
-                           ->whereDate('check_in_time', '<=', $this->request->tanggal_selesai);
+            ->whereDate('check_in_time', '>=', $this->request->tanggal_mulai)
+            ->whereDate('check_in_time', '<=', $this->request->tanggal_selesai);
 
         if ($this->request->pegawai_id) {
             $query->where('user_id', $this->request->pegawai_id);
@@ -49,24 +55,24 @@ class AttendanceExport implements FromQuery, WithHeadings, WithMapping, WithStyl
 
     public function map($attendance): array
     {
-        static $counter = 0;
-        $counter++;
+        $this->counter++;
 
-        $status = 'Hadir';
-        $telat = '-';
-        if ($attendance->check_in_time && $attendance->check_in_time->format('H:i:s') > '08:00:00') {
-            $status = 'Terlambat';
-            $telat = $attendance->check_in_time->diffInMinutes(\Carbon\Carbon::today()->setTime(8, 0, 0)) . ' menit';
-        }
+        $lateDuration = $attendance->formattedLateDuration($this->setting);
+        $status = $lateDuration ? 'Terlambat' : 'Tepat Waktu';
+        $telat = $lateDuration ?? '-';
+
+        $coords = ($attendance->latitude !== null && $attendance->longitude !== null)
+            ? $attendance->latitude.', '.$attendance->longitude
+            : '-';
 
         return [
-            $counter,
+            $this->counter,
             $attendance->user->name ?? '-',
             $attendance->check_in_time ? $attendance->check_in_time->format('d-m-Y') : '-',
             $attendance->check_in_time ? $attendance->check_in_time->format('H:i:s') : '-',
             $attendance->check_out_time ? $attendance->check_out_time->format('H:i:s') : '-',
-            $attendance->latitude && $attendance->longitude ? $attendance->latitude . ', ' . $attendance->longitude : '-',
-            $attendance->check_out_time ? $attendance->latitude . ', ' . $attendance->longitude : '-',
+            $coords,
+            $attendance->check_out_time ? $coords : '-',
             $status,
             $telat,
         ];

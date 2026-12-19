@@ -4,51 +4,49 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Attendance;
-use App\Models\User;
 use App\Models\Setting;
+use App\Models\User;
 
 class DashboardController extends Controller
 {
     public function index()
     {
-        // Total seluruh pegawai
-        $totalPegawai = User::where('role', 'pegawai')->count();
+        $setting = Setting::first();
+        $lateCutoff = $setting ? $setting->lateCutoffTime() : '08:15:00';
 
-        // Total pegawai yang sudah melakukan presensi hari ini
-        $totalHadir = Attendance::whereDate('check_in_time', today())
-            ->count();
-
-        // Total pegawai yang terlambat
-        $totalTerlambat = Attendance::whereDate('check_in_time', today())
-            ->whereTime('check_in_time', '>', '08:00:00')
-            ->count();
-
-        /*
-         * Pegawai yang sudah terdaftar sebelum hari ini
-         * menjadi dasar perhitungan Alpha.
-         *
-         * Akun yang baru dibuat hari ini tidak dihitung Alpha.
-         */
-        $pegawaiWajibPresensi = User::where('role', 'pegawai')
-            ->whereDate('created_at', '<', today())
+        $activeEmployeeIds = User::where('role', 'pegawai')
+            ->where('is_active', true)
             ->select('id');
 
-        // Hitung pegawai yang sudah hadir dari kelompok tersebut
-        $pegawaiSudahHadir = Attendance::whereDate('check_in_time', today())
-            ->whereIn('user_id', $pegawaiWajibPresensi)
+        $totalPegawai = User::where('role', 'pegawai')->count();
+
+        $totalHadir = Attendance::whereDate('check_in_time', today())
+            ->whereIn('user_id', $activeEmployeeIds)
             ->distinct()
             ->count('user_id');
 
-        // Hitung Alpha
-        $totalAlpha = max(
-            0,
-            $pegawaiWajibPresensi->count() - $pegawaiSudahHadir
-        );
+        $totalTerlambat = Attendance::whereDate('check_in_time', today())
+            ->whereIn('user_id', $activeEmployeeIds)
+            ->whereTime('check_in_time', '>', $lateCutoff)
+            ->distinct()
+            ->count('user_id');
 
-        // Pengaturan sistem
-        $setting = Setting::first();
+        if (now()->isWeekend()) {
+            $totalAlpha = 0;
+        } else {
+            $pegawaiWajibPresensi = User::where('role', 'pegawai')
+                ->where('is_active', true)
+                ->whereDate('created_at', '<', today())
+                ->select('id');
 
-        // Kirim data ke dashboard
+            $pegawaiSudahHadir = Attendance::whereDate('check_in_time', today())
+                ->whereIn('user_id', $pegawaiWajibPresensi)
+                ->distinct()
+                ->count('user_id');
+
+            $totalAlpha = max(0, $pegawaiWajibPresensi->count() - $pegawaiSudahHadir);
+        }
+
         return view('admin.dashboard', compact(
             'totalPegawai',
             'totalHadir',

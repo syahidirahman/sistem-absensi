@@ -254,16 +254,25 @@
     }
     startCamera();
 
-    // 2. Load Model Face-API
+    // 2. Load Model Face-API (utamakan lokal /models)
     async function loadModels() {
-        try {
-            const MODEL_URL = 'https://raw.githubusercontent.com/justadudewhohacks/face-api.js/master/weights/';
-            await faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL);
-            await faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL);
-            await faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL);
-        } catch (err) {
-            console.error('Gagal load model', err);
+        const modelSources = [
+            '{{ asset("models") }}',
+            'https://raw.githubusercontent.com/justadudewhohacks/face-api.js/master/weights'
+        ];
+
+        for (const modelUrl of modelSources) {
+            try {
+                await faceapi.nets.tinyFaceDetector.loadFromUri(modelUrl);
+                await faceapi.nets.faceLandmark68Net.loadFromUri(modelUrl);
+                await faceapi.nets.faceRecognitionNet.loadFromUri(modelUrl);
+                return;
+            } catch (err) {
+                console.warn('Gagal load model dari ' + modelUrl, err);
+            }
         }
+
+        statusDiv.innerHTML = `<span class="text-danger"><i class="bi bi-x-circle-fill me-1"></i> Gagal memuat model deteksi wajah.</span>`;
     }
     
     // Mulai deteksi setelah model dan video siap

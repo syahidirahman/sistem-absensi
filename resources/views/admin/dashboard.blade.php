@@ -186,7 +186,7 @@
                     <span class="fw-bold text-dark">{{ $setting->toleransi_keterlambatan ?? '15' }} Menit</span>
                 </div>
                 <div class="d-flex justify-content-between py-2">
-                    <span class="text-muted">Radius Maksimal Absen</span>
+                    <span class="text-muted">Radius Maksimal Presensi</span>
                     <span class="fw-bold text-dark">{{ $setting->radius_default ?? '100' }} Meter</span>
                 </div>
             </div>

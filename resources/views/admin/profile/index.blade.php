@@ -1,4 +1,3 @@
-
 @extends('layouts.admin')
 
 @section('title', 'Profil Admin')
@@ -305,11 +304,13 @@
                                     autocomplete="new-password"
                                     value="">
 
-                                <span
+                                <button
+                                    type="button"
                                     class="input-group-text eye-icon"
+                                    aria-label="Tampilkan atau sembunyikan password baru"
                                     onclick="togglePassword('password', 'toggleIcon1')">
-                                    <i class="bi bi-eye" id="toggleIcon1"></i>
-                                </span>
+                                    <i class="bi bi-eye" id="toggleIcon1" aria-hidden="true"></i>
+                                </button>
                             </div>
 
                             @error('password')
@@ -330,11 +331,13 @@
                                     autocomplete="new-password"
                                     value="">
 
-                                <span
+                                <button
+                                    type="button"
                                     class="input-group-text eye-icon"
+                                    aria-label="Tampilkan atau sembunyikan konfirmasi password baru"
                                     onclick="togglePassword('password_confirmation', 'toggleIcon2')">
-                                    <i class="bi bi-eye" id="toggleIcon2"></i>
-                                </span>
+                                    <i class="bi bi-eye" id="toggleIcon2" aria-hidden="true"></i>
+                                </button>
                             </div>
                         </div>
 

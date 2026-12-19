@@ -1,4 +1,3 @@
-
 @extends('layouts.pegawai')
 
 @section('title', 'Profil Saya')
@@ -158,7 +157,7 @@
                         >
 
                         <small class="text-muted">
-                            Pilih gambar, kemudian potong sesuai keinginan.
+                            Format JPG, PNG, WEBP. Maksimal 2 MB. Pilih gambar lalu potong sesuai keinginan.
                         </small>
 
                         <input
@@ -166,6 +165,9 @@
                             name="foto_profil_crop"
                             id="foto_profil_crop"
                         >
+                        @error('foto_profil_crop')
+                            <div class="text-danger small mt-1">{{ $message }}</div>
+                        @enderror
                     </div>
 
                     <hr>
@@ -371,14 +373,14 @@ document.addEventListener('DOMContentLoaded', function () {
             return;
         }
 
-        if (file.size > 5 * 1024 * 1024) {
+        if (file.size > 2 * 1024 * 1024) {
             if (typeof window.showToast === 'function') {
                 window.showToast(
-                    'Ukuran foto maksimal 5 MB.',
+                    'Ukuran foto maksimal 2 MB.',
                     'error'
                 );
             } else {
-                alert('Ukuran foto maksimal 5 MB.');
+                alert('Ukuran foto maksimal 2 MB.');
             }
 
             imageInput.value = '';

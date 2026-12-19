@@ -18,24 +18,32 @@ class AuthenticatedSessionController extends Controller
 
     public function store(LoginRequest $request): RedirectResponse
     {
-        // 1. Cek kredensial (Email & Password)
         $request->authenticate();
 
-        // 2. Cek role
-        if (Auth::user()->role !== 'admin') {
-            // Jika bukan admin, paksa logout dan hapus session
+        $user = Auth::user();
+
+        if ($user->role !== 'admin') {
             Auth::guard('web')->logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();
 
-            // Kembalikan ke halaman login dengan pesan error
             return redirect('/login')->withErrors([
                 'email' => 'Akses ditolak. Akun ini bukan Admin. Silakan login melalui halaman Login Pegawai.',
             ]);
         }
 
-        // 3. Jika benar admin, masuk dashboard
+        if (! $user->is_active) {
+            Auth::guard('web')->logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            return redirect('/login')->withErrors([
+                'email' => 'Akun Anda dinonaktifkan. Hubungi admin.',
+            ]);
+        }
+
         $request->session()->regenerate();
+
         return redirect()->intended('/admin/dashboard');
     }
 
@@ -44,6 +52,7 @@ class AuthenticatedSessionController extends Controller
         Auth::guard('web')->logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
+
         return redirect('/');
     }
 }

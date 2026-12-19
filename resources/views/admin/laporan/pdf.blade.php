@@ -127,18 +127,12 @@
                 </td>
                 <td>
                     @if($a->check_in_time && isset($setting) && $setting->jam_masuk)
-                        @php
-                            $jamMasuk = \Carbon\Carbon::parse($setting->jam_masuk);
-                            $toleransi = $setting->toleransi_keterlambatan ?? 0;
-                            $batasTepatWaktu = $jamMasuk->copy()->addMinutes($toleransi);
-                            
-                            if ($a->check_in_time->gt($batasTepatWaktu)) {
-                                $selisih = abs(round($a->check_in_time->diffInMinutes($batasTepatWaktu)));
-                                echo '<span class="text-danger">Terlambat (' . $selisih . ' Menit)</span>';
-                            } else {
-                                echo '<span class="text-success">Tepat Waktu</span>';
-                            }
-                        @endphp
+                        @php $formatTelat = $a->formattedLateDuration($setting); @endphp
+                        @if($formatTelat)
+                            <span class="text-danger">Terlambat ({{ $formatTelat }})</span>
+                        @else
+                            <span class="text-success">Tepat Waktu</span>
+                        @endif
                     @else
                         -
                     @endif
